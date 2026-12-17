@@ -30,8 +30,8 @@ private[codec] object WireNames:
     }
 
 private[codec] final class SeenKeys:
-  private var first: String               = null
-  private var rest: mutable.Set[String]   = null
+  private var first: String             = null
+  private var rest: mutable.Set[String] = null
 
   def add(key: String): Boolean =
     if first == null then

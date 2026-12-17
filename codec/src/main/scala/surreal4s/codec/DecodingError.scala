@@ -14,12 +14,12 @@ object FieldPath:
   def of(fields: String*): FieldPath = fields.toVector.map(PathSegment.Field(_))
 
   extension (self: FieldPath)
-    def field(name: String): FieldPath = self :+ PathSegment.Field(name)
-    def index(idx: Int): FieldPath     = self :+ PathSegment.Index(idx)
-    def segments: Vector[PathSegment]  = self
-    def isEmpty: Boolean               = self.isEmpty
+    def field(name: String): FieldPath                 = self :+ PathSegment.Field(name)
+    def index(idx: Int): FieldPath                     = self :+ PathSegment.Index(idx)
+    def segments: Vector[PathSegment]                  = self
+    def isEmpty: Boolean                               = self.isEmpty
     private[codec] def ++(inner: FieldPath): FieldPath = self.concat(inner)
-    def render: String                 =
+    def render: String                                 =
       val sb = new StringBuilder("$")
       self.foreach {
         case PathSegment.Field(name) =>
