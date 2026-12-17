@@ -4,6 +4,8 @@ import java.math.BigInteger
 import java.time.{Instant, LocalDate, LocalDateTime, LocalTime, ZoneOffset}
 import java.util.{Arrays, List as JList, Map as JMap, UUID}
 
+import scala.compiletime.asMatchable
+
 import org.yaml.snakeyaml.Yaml
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
@@ -122,7 +124,7 @@ object CborVectorsSpec:
     sb.toString
 
   private def parseFloat(x: Any): Double =
-    x match
+    x.asMatchable match
       case s: String =>
         s match
           case "NaN"       => Double.NaN
@@ -133,12 +135,12 @@ object CborVectorsSpec:
       case n: Number => n.doubleValue()
 
   private def parseLongAny(x: Any): Long =
-    x match
+    x.asMatchable match
       case n: Number => n.longValue()
       case s: String => s.toLong
 
   private def parseBigIntAny(x: Any): BigInt =
-    x match
+    x.asMatchable match
       case n: Number => BigInt(n.longValue())
       case s: String => BigInt(new BigInteger(s))
 
@@ -170,7 +172,7 @@ object CborVectorsSpec:
         SurrealTimestamp.Value(ldt.toEpochSecond(ZoneOffset.UTC), ldt.getNano)
 
   private def parseTyped(raw: Any): SurrealValue =
-    raw match
+    raw.asMatchable match
       case null                => SurrealValue.NullVal
       case b: Boolean          => SurrealValue.Bool(b)
       case n: Integer          => SurrealValue.Int64(n.longValue())
@@ -234,7 +236,7 @@ object CborVectorsSpec:
             case "$range"      =>
               val rm                                      = v.asInstanceOf[JMap[String, Any]].asScala
               def parseBound(x: Any): Bound[SurrealValue] =
-                x match
+                x.asMatchable match
                   case null           => Bound.Unbounded
                   case bm: JMap[?, ?] =>
                     val bs = bm.asInstanceOf[JMap[String, Any]].asScala

@@ -11,7 +11,7 @@ import ZioInstances.given
 
 final class ZioRuntimeSpec extends AnyWordSpec, Matchers:
   private val runTask: [A] => Task[A] => A =
-    [A] => (task: Task[A]) => Unsafe.unsafe { implicit u => Runtime.default.unsafe.run(task).getOrThrow() }
+    [A] => (task: Task[A]) => Unsafe.unsafe { unsafe ?=> Runtime.default.unsafe.run(task).getOrThrow() }
 
   private val collectStream: [A] => (ZioStream[A], Streamable[ZioStream, A]) => Vector[A] =
     [A] => (s: ZioStream[A], _: Streamable[ZioStream, A]) => runTask(s.runCollect.map(_.toVector))

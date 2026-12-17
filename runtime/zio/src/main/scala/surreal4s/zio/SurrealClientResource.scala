@@ -30,7 +30,7 @@ object SurrealClientResource:
       val sink                                   = makeEventSink(runtime, observer)
       val fetcher: () => CompletableFuture[Auth] = () =>
         val fut = new CompletableFuture[Auth]()
-        Unsafe.unsafe { implicit unsafe =>
+        Unsafe.unsafe { unsafe ?=>
           val fiber = runtime.unsafe.fork(authProvider)
           fiber.unsafe.addObserver { exit =>
             exit.foldExit(
@@ -57,7 +57,7 @@ object SurrealClientResource:
       case Some(obs) =>
         ev =>
           try
-            Unsafe.unsafe { implicit unsafe =>
+            Unsafe.unsafe { unsafe ?=>
               runtime.unsafe.fork(obs.onEvent(ev).ignore): Unit
             }
           catch case _: Throwable => ()

@@ -11,21 +11,21 @@ sealed trait EdgeMatches[At, EFrom]
 
 object EdgeMatches:
   private val cached: EdgeMatches[Any, Any] = new EdgeMatches[Any, Any] {}
-  given same[A]: EdgeMatches[A, A]          = cached.asInstanceOf[EdgeMatches[A, A]]
+  given same: [A] => EdgeMatches[A, A]      = cached.asInstanceOf[EdgeMatches[A, A]]
 
 @annotation.implicitNotFound("this edge arrives at ${ETo}, but the next table is ${Target}")
 sealed trait TargetMatches[ETo, Target]
 
 object TargetMatches:
   private val cached: TargetMatches[Any, Any] = new TargetMatches[Any, Any] {}
-  given same[A]: TargetMatches[A, A]          = cached.asInstanceOf[TargetMatches[A, A]]
+  given same: [A] => TargetMatches[A, A]      = cached.asInstanceOf[TargetMatches[A, A]]
 
 @annotation.implicitNotFound("bidirectional traversal (.both) requires an edge with identical source and target types, not ${From} and ${To}")
 sealed trait SymmetricEdge[From, To]
 
 object SymmetricEdge:
   private val cached: SymmetricEdge[Any, Any] = new SymmetricEdge[Any, Any] {}
-  given same[A]: SymmetricEdge[A, A]          = cached.asInstanceOf[SymmetricEdge[A, A]]
+  given same: [A] => SymmetricEdge[A, A]      = cached.asInstanceOf[SymmetricEdge[A, A]]
 
 @annotation.implicitNotFound(
   "Cannot traverse from ${At} using ${Step}. After a node, table, or path, -> expects an Edge or EdgeStep starting from ${At}"
@@ -39,9 +39,10 @@ sealed trait NodeArrow[At, -Step]:
 object NodeArrow:
   type Aux[At, -Step, O] = NodeArrow[At, Step] { type Out = O }
 
-  given edgeStep[At, EFrom, D, StepTo, EdgeIn, EdgeOut](using
-      EdgeMatches[At, EFrom]
-  ): Aux[At, EdgeStep[EFrom, D, StepTo, EdgeIn, EdgeOut], EdgePath[EdgeIn, D, EdgeOut, StepTo]] =
+  given edgeStep: [At, EFrom, D, StepTo, EdgeIn, EdgeOut]
+    => (
+        EdgeMatches[At, EFrom]
+  ) => Aux[At, EdgeStep[EFrom, D, StepTo, EdgeIn, EdgeOut], EdgePath[EdgeIn, D, EdgeOut, StepTo]] =
     new NodeArrow[At, EdgeStep[EFrom, D, StepTo, EdgeIn, EdgeOut]]:
       type Out = EdgePath[EdgeIn, D, EdgeOut, StepTo]
 
@@ -72,9 +73,10 @@ sealed trait EdgeArrow[EdgeIn, Data, EdgeOut, StepTo, -Step]:
 object EdgeArrow:
   type Aux[EdgeIn, Data, EdgeOut, StepTo, -Step, O] = EdgeArrow[EdgeIn, Data, EdgeOut, StepTo, Step] { type Out = O }
 
-  given nodeStep[EdgeIn, Data, EdgeOut, StepTo, Target](using
-      TargetMatches[StepTo, Target]
-  ): Aux[EdgeIn, Data, EdgeOut, StepTo, NodeStep[Target], GraphPath[Target]] =
+  given nodeStep: [EdgeIn, Data, EdgeOut, StepTo, Target]
+    => (
+        TargetMatches[StepTo, Target]
+  ) => Aux[EdgeIn, Data, EdgeOut, StepTo, NodeStep[Target], GraphPath[Target]] =
     new EdgeArrow[EdgeIn, Data, EdgeOut, StepTo, NodeStep[Target]]:
       type Out = GraphPath[Target]
 
@@ -143,9 +145,10 @@ object EdgeStep:
       val edgeCodec: SurrealCodec[Data],
   ) extends EdgeStep[StepFrom, Data, StepTo, EdgeIn, EdgeOut]
 
-  given recordArrow[A, EFrom, D, StepTo, EdgeIn, EdgeOut](using
-      EdgeMatches[A, EFrom]
-  ): RecordArrow.Aux[A, EdgeStep[EFrom, D, StepTo, EdgeIn, EdgeOut], EdgePath[EdgeIn, D, EdgeOut, StepTo]] =
+  given recordArrow: [A, EFrom, D, StepTo, EdgeIn, EdgeOut]
+    => (
+        EdgeMatches[A, EFrom]
+  ) => RecordArrow.Aux[A, EdgeStep[EFrom, D, StepTo, EdgeIn, EdgeOut], EdgePath[EdgeIn, D, EdgeOut, StepTo]] =
     new RecordArrow[A, EdgeStep[EFrom, D, StepTo, EdgeIn, EdgeOut]]:
       type Out = EdgePath[EdgeIn, D, EdgeOut, StepTo]
       def apply(id: RecordId[A], step: EdgeStep[EFrom, D, StepTo, EdgeIn, EdgeOut]): Out =
@@ -195,7 +198,7 @@ object Edge:
     def value[Name <: String & Singleton]: Empty[Name] =
       singleton.asInstanceOf[Empty[Name]]
 
-    given codec[Name <: String & Singleton]: SurrealCodec[Empty[Name]] =
+    given codec: [Name <: String & Singleton] => SurrealCodec[Empty[Name]] =
       new SurrealCodec[Empty[Name]]:
         val typeName: String = "Edge.Empty"
 

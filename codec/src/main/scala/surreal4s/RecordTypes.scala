@@ -3,6 +3,7 @@ package surreal4s
 import java.util.UUID
 
 import scala.annotation.targetName
+import scala.compiletime.asMatchable
 
 import surreal4s.codec.FieldNaming
 
@@ -24,7 +25,7 @@ object RecordKey:
     private lazy val normalized: Map[String, SurrealValue] = fields.toMap
 
     override def equals(other: Any): Boolean =
-      other match
+      other.asMatchable match
         case that: Obj =>
           this.fields.size == that.fields.size &&
           this.normalized == that.normalized

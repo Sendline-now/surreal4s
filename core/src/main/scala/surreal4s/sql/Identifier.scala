@@ -2,11 +2,13 @@ package surreal4s.sql
 
 import java.nio.charset.StandardCharsets
 
+import scala.compiletime.asMatchable
+
 final class Identifier private (val value: String):
   def escaped: String = Identifier.escape(value)
 
   override def equals(other: Any): Boolean =
-    other match
+    other.asMatchable match
       case that: Identifier => this.value == that.value
       case _                => false
 
