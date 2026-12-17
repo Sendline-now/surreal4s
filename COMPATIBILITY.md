@@ -8,13 +8,14 @@ What the artifacts promise, which Scala, Java and SurrealDB versions are support
 * [Scala versions](#scala-versions)
 * [Java versions](#java-versions)
 * [SurrealDB versions](#surrealdb-versions)
+* [Upgrading from 0.1.0 to 0.2.0](#upgrading-from-010-to-020)
 * [Release history](#release-history)
 
 ## What the artifacts promise
 
 * `versionScheme := "semver-spec"` describes the contract of published artifacts.
 * Binary compatibility is checked by [MiMa](https://github.com/lightbend/mima) on every CI build
-  (`mimaReportBinaryIssues`). `0.1.0` is the first baseline.
+  (`mimaReportBinaryIssues`). `0.2.0` is the first baseline.
 * While the library is on `0.x`, minor releases (`0.1` → `0.2`) may break binary or source compatibility; every break
   will be listed here with a migration section before tagging. From `1.0.0` onward, breaks wait for a major release.
 * Methods added to `Effect` or `StreamBridge` inside a compatible series carry default implementations so a custom
@@ -56,7 +57,18 @@ What the artifacts promise, which Scala, Java and SurrealDB versions are support
   from a table that has never been defined or written to. `surreal4s` surfaces those responses as
   `SurrealError.NotFound` rather than masking them.
 
+## Upgrading from 0.1.0 to 0.2.0
+
+Change the imports of the runtime you use. Nothing else changed, and the module names are the same.
+
+| 0.1.0 | 0.2.0 |
+| --- | --- |
+| `surreal4s.cats` | `surreal4s.runtime.cats` |
+| `surreal4s.zio` | `surreal4s.runtime.zio` |
+| `surreal4s.kyo` | `surreal4s.runtime.kyo` |
+| `surreal4s.rapid` | `surreal4s.runtime.rapid` |
+
 ## Release history
 
-* `0.1.0` — initial release for SurrealDB 4.x on Scala 3.9 LTS. There is no earlier artifact to compare
-  with.
+* `0.2.0` — the runtime packages moved under `surreal4s.runtime`.
+* `0.1.0` — initial release for SurrealDB 4.x on Scala 3.9 LTS.

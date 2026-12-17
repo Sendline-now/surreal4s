@@ -6,14 +6,14 @@ Unit testing application code without a running SurrealDB server using `surreal4
 behind `FaultProxy`, and running the live integration suite against SurrealDB 4.0.2.
 
 ```scala
-libraryDependencies += "now.sendline" %% "surreal4s-testkit" % "0.1.0" % Test
+libraryDependencies += "now.sendline" %% "surreal4s-testkit" % "0.2.0" % Test
 ```
 
 ```scala
 import cats.effect.IO
 import surreal4s.*
-import surreal4s.cats.CatsStream
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.CatsStream
+import surreal4s.runtime.cats.CatsInstances.given
 import surreal4s.testkit.{RecordingObserver, ScriptedTransport}
 
 val transport = new ScriptedTransport()

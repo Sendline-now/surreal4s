@@ -10,7 +10,7 @@ import org.scalatest.wordspec.AnyWordSpec
 import surreal4s.*
 import surreal4s.sql.*
 import surreal4s.codec.SurrealCodec
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.CatsInstances.given
 import surreal4s.testkit.*
 
 final class ExternalTestkitSpec extends AnyWordSpec, Matchers:
@@ -20,7 +20,7 @@ final class ExternalTestkitSpec extends AnyWordSpec, Matchers:
     "compile and execute ScriptedTransport RPCs, query_stream, live notifications, and Observer without internal imports" in {
       val transport = new ScriptedTransport()
       val observer  = new RecordingObserver[IO]()
-      val client    = transport.client[IO, surreal4s.cats.CatsStream[IO]](Some(observer))
+      val client    = transport.client[IO, surreal4s.runtime.cats.CatsStream[IO]](Some(observer))
 
       transport.onMethod("query") { req =>
         req.params.headOption match

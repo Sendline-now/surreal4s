@@ -3,7 +3,7 @@ package surreal4s.examples
 import kyo.*
 
 import surreal4s.*
-import surreal4s.kyo.*
+import surreal4s.runtime.kyo.*
 import surreal4s.codec.SurrealCodec
 
 object RiderGraphKyoExample extends KyoApp:

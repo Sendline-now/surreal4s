@@ -5,6 +5,17 @@
 Notable changes per release. Binary compatibility rules and upgrade notes are in
 [COMPATIBILITY.md](COMPATIBILITY.md); what is deliberately left out is in [ROADMAP.md](ROADMAP.md).
 
+## 0.2.0
+
+The runtime packages have new names. Nothing else changed since 0.1.0; the module names are the same.
+
+### Changed
+
+- **Breaking:** `surreal4s.cats`, `surreal4s.zio`, `surreal4s.kyo` and `surreal4s.rapid` are now
+  `surreal4s.runtime.cats`, `surreal4s.runtime.zio`, `surreal4s.runtime.kyo` and `surreal4s.runtime.rapid`. With the
+  old names, `import surreal4s.*` brought in a package called `cats` that hid the `cats` library itself. See
+  [Upgrading from 0.1.0 to 0.2.0](COMPATIBILITY.md#upgrading-from-010-to-020).
+
 ## 0.1.0
 
 First public release: `surreal4s` for SurrealDB 4.x on Scala 3.9 LTS.
