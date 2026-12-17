@@ -2,6 +2,8 @@ package surreal4s
 
 import java.util.{Arrays, UUID}
 
+import scala.compiletime.asMatchable
+
 sealed trait SurrealValue:
   def typeName: String =
     this match
@@ -66,7 +68,7 @@ object SurrealValue:
   final case class Str(value: String)                      extends SurrealValue
   final case class Bytes(value: Array[Byte])               extends SurrealValue:
     override def equals(other: Any): Boolean =
-      other match
+      other.asMatchable match
         case that: Bytes => Arrays.equals(this.value, that.value)
         case _           => false
 

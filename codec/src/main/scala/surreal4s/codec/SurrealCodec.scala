@@ -229,9 +229,9 @@ object SurrealEncoder:
   given geometry: SurrealEncoder[Geometry]                   = SurrealCodec.geometry
   given surrealValue: SurrealEncoder[SurrealValue]           = SurrealCodec.surrealValue
 
-  given recordId[A]: SurrealEncoder[RecordId[A]] = SurrealCodec.recordId[A]
+  given recordId: [A] => SurrealEncoder[RecordId[A]] = SurrealCodec.recordId[A]
 
-  given option[A](using enc: SurrealEncoder[A]): SurrealEncoder[Option[A]] =
+  given option: [A] => (enc: SurrealEncoder[A]) => SurrealEncoder[Option[A]] =
     new SurrealEncoder[Option[A]]:
       override def isOmitted(value: Option[A]): Boolean                           = value.isEmpty
       def encode(value: Option[A], writer: CborWriter, naming: FieldNaming): Unit =
@@ -239,7 +239,7 @@ object SurrealEncoder:
           case Some(v) => enc.encode(v, writer, naming)
           case None    => writer.writeNone()
 
-  given nullable[A](using enc: SurrealEncoder[A]): SurrealEncoder[Nullable[A]] =
+  given nullable: [A] => (enc: SurrealEncoder[A]) => SurrealEncoder[Nullable[A]] =
     new SurrealEncoder[Nullable[A]]:
       def encode(value: Nullable[A], writer: CborWriter, naming: FieldNaming): Unit =
         value match
@@ -247,26 +247,26 @@ object SurrealEncoder:
           case Nullable.Null     => writer.writeNull()
           case Nullable.None     => writer.writeNone()
 
-  given vector[A](using enc: SurrealEncoder[A]): SurrealEncoder[Vector[A]] =
+  given vector: [A] => (enc: SurrealEncoder[A]) => SurrealEncoder[Vector[A]] =
     new SurrealEncoder[Vector[A]]:
       def encode(value: Vector[A], writer: CborWriter, naming: FieldNaming): Unit =
         writer.writeArrayHeader(value.size)
         value.foreach(enc.encode(_, writer, naming))
 
-  given list[A](using enc: SurrealEncoder[A]): SurrealEncoder[List[A]] =
+  given list: [A] => (enc: SurrealEncoder[A]) => SurrealEncoder[List[A]] =
     new SurrealEncoder[List[A]]:
       def encode(value: List[A], writer: CborWriter, naming: FieldNaming): Unit =
         writer.writeArrayHeader(value.size)
         value.foreach(enc.encode(_, writer, naming))
 
-  given set[A](using enc: SurrealEncoder[A]): SurrealEncoder[Set[A]] =
+  given set: [A] => (enc: SurrealEncoder[A]) => SurrealEncoder[Set[A]] =
     new SurrealEncoder[Set[A]]:
       def encode(value: Set[A], writer: CborWriter, naming: FieldNaming): Unit =
         writer.writeTag(56L)
         writer.writeArrayHeader(value.size)
         value.foreach(enc.encode(_, writer, naming))
 
-  given stringMap[A](using enc: SurrealEncoder[A]): SurrealEncoder[Map[String, A]] =
+  given stringMap: [A] => (enc: SurrealEncoder[A]) => SurrealEncoder[Map[String, A]] =
     new SurrealEncoder[Map[String, A]]:
       def encode(value: Map[String, A], writer: CborWriter, naming: FieldNaming): Unit =
         writer.writeMapHeader(value.size)
@@ -275,7 +275,7 @@ object SurrealEncoder:
           enc.encode(v, writer, naming)
         }
 
-  given surrealRange[A](using enc: SurrealEncoder[A]): SurrealEncoder[SurrealRange[A]] =
+  given surrealRange: [A] => (enc: SurrealEncoder[A]) => SurrealEncoder[SurrealRange[A]] =
     new SurrealEncoder[SurrealRange[A]]:
       def encode(value: SurrealRange[A], writer: CborWriter, naming: FieldNaming): Unit =
         writer.writeTag(49L)
@@ -683,15 +683,15 @@ object SurrealDecoder:
   given geometry: SurrealDecoder[Geometry]                   = SurrealCodec.geometry
   given surrealValue: SurrealDecoder[SurrealValue]           = SurrealCodec.surrealValue
 
-  given recordId[A]: SurrealDecoder[RecordId[A]] = SurrealCodec.recordId[A]
+  given recordId: [A] => SurrealDecoder[RecordId[A]] = SurrealCodec.recordId[A]
 
-  given record[A](using dec: SurrealDecoder[A]): SurrealDecoder[Record[A]] =
+  given record: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Record[A]] =
     recordDecoder[A](None)
 
-  given edgeRecord[From, Data, To](using dec: SurrealDecoder[Data]): SurrealDecoder[EdgeRecord[From, Data, To]] =
+  given edgeRecord: [From, Data, To] => (dec: SurrealDecoder[Data]) => SurrealDecoder[EdgeRecord[From, Data, To]] =
     edgeRecordDecoder[From, Data, To](None, None, None)
 
-  given option[A](using dec: SurrealDecoder[A]): SurrealDecoder[Option[A]] =
+  given option: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Option[A]] =
     new SurrealDecoder[Option[A]]:
       override val missingValue: Option[Option[A]] = Some(None)
       val typeName: String                         = s"Option[${dec.typeName}]"
@@ -703,7 +703,7 @@ object SurrealDecoder:
           else dec.decode(reader, path, naming).map(Some(_))
         }
 
-  given nullable[A](using dec: SurrealDecoder[A]): SurrealDecoder[Nullable[A]] =
+  given nullable: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Nullable[A]] =
     new SurrealDecoder[Nullable[A]]:
       override val missingValue: Option[Nullable[A]] = Some(Nullable.None)
       val typeName: String                           = s"Nullable[${dec.typeName}]"
@@ -713,7 +713,7 @@ object SurrealDecoder:
         else if reader.isNoneTag then reader.consumeNullOrNone(path).map(_ => Nullable.None)
         else dec.decode(reader, path, naming).map(Nullable.Value(_))
 
-  given vector[A](using dec: SurrealDecoder[A]): SurrealDecoder[Vector[A]] =
+  given vector: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Vector[A]] =
     new SurrealDecoder[Vector[A]]:
       val typeName: String = s"Vector[${dec.typeName}]"
 
@@ -741,10 +741,10 @@ object SurrealDecoder:
           error.toLeft(bld.result())
         }
 
-  given list[A](using dec: SurrealDecoder[A]): SurrealDecoder[List[A]] =
+  given list: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[List[A]] =
     vector[A].map(_.toList)
 
-  given set[A](using dec: SurrealDecoder[A]): SurrealDecoder[Set[A]] =
+  given set: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Set[A]] =
     new SurrealDecoder[Set[A]]:
       val typeName: String = s"Set[${dec.typeName}]"
 
@@ -772,7 +772,7 @@ object SurrealDecoder:
           error.toLeft(bld.result())
         }
 
-  given stringMap[A](using dec: SurrealDecoder[A]): SurrealDecoder[Map[String, A]] =
+  given stringMap: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Map[String, A]] =
     new SurrealDecoder[Map[String, A]]:
       val typeName: String = s"Map[String, ${dec.typeName}]"
 
@@ -804,7 +804,7 @@ object SurrealDecoder:
           error.toLeft(bld.result())
         }
 
-  given surrealRange[A](using dec: SurrealDecoder[A]): SurrealDecoder[SurrealRange[A]] =
+  given surrealRange: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[SurrealRange[A]] =
     new SurrealDecoder[SurrealRange[A]]:
       val typeName: String = s"SurrealRange[${dec.typeName}]"
 
@@ -1194,29 +1194,29 @@ object SurrealCodec:
     def encode(value: SurrealValue, writer: CborWriter, naming: FieldNaming): Unit                            = writer.writeValue(value)
     def decode(reader: CborReader, path: FieldPath, naming: FieldNaming): Either[DecodingError, SurrealValue] = reader.readValue(path)
 
-  given recordId[A]: SurrealCodec[RecordId[A]] = new SurrealCodec[RecordId[A]]:
+  given recordId: [A] => SurrealCodec[RecordId[A]] = new SurrealCodec[RecordId[A]]:
     val typeName: String                                                                                     = "RecordId"
     def encode(value: RecordId[A], writer: CborWriter, naming: FieldNaming): Unit                            = writer.writeRecordId(value.table, value.key)
     def decode(reader: CborReader, path: FieldPath, naming: FieldNaming): Either[DecodingError, RecordId[A]] =
       reader.readRecordId(path).map { case (table, key) => RecordId[A](table, key) }
 
-  given option[A](using codec: SurrealCodec[A]): SurrealCodec[Option[A]] =
+  given option: [A] => (codec: SurrealCodec[A]) => SurrealCodec[Option[A]] =
     from(SurrealEncoder.option[A](using codec), SurrealDecoder.option[A](using codec))
 
-  given nullable[A](using codec: SurrealCodec[A]): SurrealCodec[Nullable[A]] =
+  given nullable: [A] => (codec: SurrealCodec[A]) => SurrealCodec[Nullable[A]] =
     from(SurrealEncoder.nullable[A](using codec), SurrealDecoder.nullable[A](using codec))
 
-  given vector[A](using codec: SurrealCodec[A]): SurrealCodec[Vector[A]] =
+  given vector: [A] => (codec: SurrealCodec[A]) => SurrealCodec[Vector[A]] =
     from(SurrealEncoder.vector[A](using codec), SurrealDecoder.vector[A](using codec))
 
-  given list[A](using codec: SurrealCodec[A]): SurrealCodec[List[A]] =
+  given list: [A] => (codec: SurrealCodec[A]) => SurrealCodec[List[A]] =
     from(SurrealEncoder.list[A](using codec), SurrealDecoder.list[A](using codec))
 
-  given set[A](using codec: SurrealCodec[A]): SurrealCodec[Set[A]] =
+  given set: [A] => (codec: SurrealCodec[A]) => SurrealCodec[Set[A]] =
     from(SurrealEncoder.set[A](using codec), SurrealDecoder.set[A](using codec))
 
-  given stringMap[A](using codec: SurrealCodec[A]): SurrealCodec[Map[String, A]] =
+  given stringMap: [A] => (codec: SurrealCodec[A]) => SurrealCodec[Map[String, A]] =
     from(SurrealEncoder.stringMap[A](using codec), SurrealDecoder.stringMap[A](using codec))
 
-  given surrealRange[A](using codec: SurrealCodec[A]): SurrealCodec[SurrealRange[A]] =
+  given surrealRange: [A] => (codec: SurrealCodec[A]) => SurrealCodec[SurrealRange[A]] =
     from(SurrealEncoder.surrealRange[A](using codec), SurrealDecoder.surrealRange[A](using codec))
