@@ -61,6 +61,16 @@ runtime's test suite so it passes the same behavioral guarantees as `cats`, `zio
 - `-Werror` and strict Scala 3 warnings (`-Wunused:all`, `-Wvalue-discard`, `-Wshadow:all`,
   `-Winfer-union`, `-Xcheck-macros`) are enabled across all modules.
 
+## Releasing
+
+1. In one pull request, set the version in `build.sbt` and in the install snippets, and add a section to
+   [CHANGELOG.md](CHANGELOG.md).
+2. After the merge, tag that commit on `main` with the version: `v` and the number, as in `v0.2.0`.
+3. The [Release](.github/workflows/release.yml) workflow checks the tag, runs the tests again and then waits for a
+   maintainer to approve the `maven-central` environment.
+4. After the approval it signs the artifacts and publishes them to Maven Central. A published version cannot be
+   replaced or deleted.
+
 ## Opening a pull request
 
 - Keep PRs focused on one topic.
