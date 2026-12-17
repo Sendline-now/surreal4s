@@ -18,16 +18,16 @@ test -x "$jdk/bin/javac"
 git rev-parse HEAD > "$out/revision.txt"
 "$jdk/bin/java" -version 2> "$out/java.txt"
 
-sbt 'export clientBenchmarks/Jmh/fullClasspathAsJars' > "$out/build.log" 2>&1 || { tail -20 "$out/build.log"; exit 1; }
+sbt 'export benchmarks/Jmh/fullClasspathAsJars; export clientBenchmarks/Jmh/fullClasspathAsJars' > "$out/build.log" 2>&1 || { tail -20 "$out/build.log"; exit 1; }
 python3 - "$out" <<'PY'
 from pathlib import Path
 import os, shutil, sys
 out = Path(sys.argv[1])
 lines = (out / "build.log").read_text().splitlines()
-cp = next(s for s in reversed(lines) if s.startswith("List(") and s.endswith(")"))
+jars = {item for s in lines if s.startswith("List(") and s.endswith(")") for item in s[5:-1].split(", ")}
 roots = {"OUT": Path("target/out"), "CSR_CACHE": Path(os.getenv("COURSIER_CACHE", Path.home()/".cache/coursier/v1")),
          "SBT_BOOT": Path.home()/".sbt/boot"}
-for item in cp[5:-1].split(", "):
+for item in sorted(jars):
     for key, root in roots.items():
         item = item.replace("$" + "{" + key + "}", str(root))
     jar = Path(item.split(">sha256-",1)[0])

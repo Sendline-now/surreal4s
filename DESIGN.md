@@ -465,7 +465,8 @@ flowchart LR
     testkit --> core
     examples --> core & cats & zio & kyo & rapid & testkit
     it --> core & cats & zio & kyo & rapid & testkit
-    benchmarks --> core & cats
+    benchmarks --> codec
+    clientBenchmarks --> benchmarks & cats & zio & kyo & rapid
 ```
 
 | sbt ID | Directory | Artifact | External runtime deps | Responsibility |
@@ -479,7 +480,8 @@ flowchart LR
 | `testkit` | `testkit` | `surreal4s-testkit` | **none** (scalatest in test) | Scripted `Transport` peer, `RecordingObserver`, shared runtime laws, `FaultProxy` TCP disconnector |
 | `examples` | `examples` | unpublished | — | Compile-checked rider -> machine -> brand graph, transactions, live queries across all 4 runtimes |
 | `it` | `it` | unpublished | `testcontainers`, `cats-effect-testing` | Scala 3.10.1 consumer build against real `surrealdb/surrealdb:v4.0.2` via Testcontainers + `FaultProxy` (serialized: `fork := true`, `parallelExecution := false`, zero skipped/canceled tests) |
-| `benchmarks` | `benchmarks` | unpublished | `sbt-jmh`, `borer-core` | JMH suite: direct CBOR codec vs `borer` |
+| `benchmarks` | `benchmarks` | unpublished | `sbt-jmh`, `borer` | JMH suite: the CBOR codec next to `borer` |
+| `clientBenchmarks` | `benchmarks/client` | unpublished | `sbt-jmh`, the official Java SDK | JMH suite: the clients on a live server, outside CI |
 | `root`, `runtime` | `.`, `runtime` | unpublished | — | Build aggregates |
 
 Build policy mirrors `mongo4s`: `organization := "now.sendline"`, `scalaVersion := "3.9.0"`
