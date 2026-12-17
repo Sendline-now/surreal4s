@@ -1,6 +1,8 @@
 import Dependencies.Versions
 import com.typesafe.tools.mima.plugin.MimaKeys.mimaPreviousArtifacts
 
+lazy val binaryCompatibleWith = Set("0.2.0")
+
 lazy val sourceLevel = settingKey[String]("Scala source level")
 
 Global / onLoad := {
@@ -45,7 +47,7 @@ lazy val commonSettings = Seq(
     )
   ),
   credentials ++= Seq(Path.userHome / ".sbt" / "sonatype_credentials").filter(_.isFile).map(Credentials(_)),
-  mimaPreviousArtifacts    := Set.empty,
+  mimaPreviousArtifacts    := binaryCompatibleWith.map(organization.value %% moduleName.value % _),
   libraryDependencies ++= Dependencies.Testing.all,
   scalacOptions ++= Seq(
     "-encoding",
@@ -69,7 +71,7 @@ lazy val commonSettings = Seq(
   scalacOptions ++= (if (sourceLevel.value == "future") Nil else Seq("-Werror")),
 )
 
-lazy val unpublished = Seq(publish / skip := true)
+lazy val unpublished = Seq(publish / skip := true, mimaPreviousArtifacts := Set.empty)
 
 lazy val codec = project
   .in(file("codec"))
@@ -113,7 +115,8 @@ lazy val kyo = project
   .in(file("runtime/kyo"))
   .settings(commonSettings)
   .settings(
-    name := "surreal4s-kyo",
+    name                  := "surreal4s-kyo",
+    mimaPreviousArtifacts := Set.empty,
     libraryDependencies ++= Dependencies.Kyo.all,
   )
   .dependsOn(core, testkit % Test)
