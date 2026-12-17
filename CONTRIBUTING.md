@@ -1,0 +1,69 @@
+# Contributing to surreal4s
+
+Thanks for taking the time to contribute! This document covers how to build the project, run its
+unit and integration tests, and where changes belong.
+
+## Building
+
+**JDK 25 (LTS) is required** to build the repository because `surreal4s-kyo` depends on Kyo, whose
+macro classfiles target Java 25. Published bytecode targets Java 17 (`-java-output-version 17`), so
+applications using `surreal4s-codec`, `surreal4s-core`, `surreal4s-cats` or `surreal4s-zio` run on
+JDK 17+. `surreal4s-rapid` needs JDK 21, because rapid runs on virtual threads.
+
+The project uses Scala 3.9 LTS across published modules and compiles `it` on Scala 3.10 to verify
+macro and inline expansion on the newest Scala 3 release.
+
+```bash
+sbt compile
+sbt "testOnly *"
+sbt "it/testOnly *"
+sbt "scalafmtCheckAll; scalafmtSbtCheck; it/scalafmtCheckAll; benchmarks/scalafmtCheckAll"
+```
+
+sbt 2 takes multiple tasks in a single quoted string separated by `;`. Because sbt 2 caches `test`
+runs, use `testOnly *` (or a specific suite name) to force a fresh run.
+
+To run a single module's tests:
+
+```bash
+sbt "codec/testOnly *"
+sbt "core/testOnly *"
+sbt "cats/testOnly *"
+```
+
+## Project layout
+
+| Path | What lives there |
+| --- | --- |
+| `codec` | Zero-dependency RFC 8949 + SurrealDB `cbor.2` wire codec, lossless 4.0 scalar/temporal types, `SurrealCodec` derivation, official vector tests |
+| `core` | `Effect`, `StreamBridge`, `SurrealError`, WebSocket `cbor.2` transport, `sql"..."` interpolator, CRUD, typed graph DSL, transactions, sessions, live queries, `query_stream` |
+| `runtime/cats` | `cats-effect` + `fs2` runtime (`Effect`, `StreamBridge`, `Streamable`, `SurrealClientResource`) |
+| `runtime/zio` | `ZIO` + `ZStream` runtime |
+| `runtime/kyo` | `Kyo` runtime |
+| `runtime/rapid` | `Rapid` runtime |
+| `testkit` | `ScriptedTransport`, `RecordingObserver`, `FaultProxy`, and shared runtime law tests |
+| `examples` | Compile-checked examples across all four runtimes |
+| `benchmarks` | JMH benchmarks for `surreal4s-codec` |
+| `it` | Integration and fault-injection tests against real SurrealDB 4.x via Testcontainers (needs Docker) |
+
+## Adding a new runtime backend
+
+Provide `given Effect[F]`, `given StreamBridge[F, S]`, `given Streamable[S, A]`, and a
+`SurrealClientResource` lifecycle helper, then call the checks in `RuntimeLaws` from `testkit` in your
+runtime's test suite so it passes the same behavioral guarantees as `cats`, `zio`, `kyo`, and
+`rapid`.
+
+## Code style
+
+- Formatting is enforced by scalafmt (`.scalafmt.conf`) and verified in CI.
+- Source files under `src/main` carry no inline comments or scaladoc; keep explanations in
+  [DESIGN.md](DESIGN.md) and [README.md](README.md).
+- `-Werror` and strict Scala 3 warnings (`-Wunused:all`, `-Wvalue-discard`, `-Wshadow:all`,
+  `-Winfer-union`, `-Xcheck-macros`) are enabled across all modules.
+
+## Opening a pull request
+
+- Keep PRs focused on one topic.
+- Add tests for every behavioral change, including negative compile tests (`typeChecks`) for typed
+  DSL changes.
+- Verify formatting and `sbt "testOnly *"` before pushing.
