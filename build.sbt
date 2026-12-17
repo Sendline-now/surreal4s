@@ -151,7 +151,18 @@ lazy val benchmarks = project
     Jmh / dependencyClasspath += Attributed.blank((Compile / packageBin).value),
     libraryDependencies ++= Dependencies.Benchmarks.all,
   )
-  .dependsOn(codec, core, cats)
+  .dependsOn(codec)
+
+lazy val clientBenchmarks = project
+  .in(file("benchmarks/client"))
+  .enablePlugins(JmhPlugin)
+  .settings(commonSettings)
+  .settings(unpublished)
+  .settings(
+    Jmh / dependencyClasspath += Attributed.blank((Compile / packageBin).value),
+    libraryDependencies += Dependencies.Benchmarks.surrealSdk,
+  )
+  .dependsOn(benchmarks, cats, zio, kyo, rapid)
 
 lazy val it = project
   .in(file("it"))
