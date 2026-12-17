@@ -1,8 +1,8 @@
 package surreal4s
 
 @annotation.implicitNotFound(
-  "No Streamable[${S}, ${A}]. A runtime module supplies it: import surreal4s.cats.CatsInstances.given, surreal4s.zio.ZioInstances.given, " +
-    "surreal4s.kyo.KyoInstances.given or surreal4s.rapid.RapidInstances.given"
+  "No Streamable[${S}, ${A}]. A runtime module supplies it: import surreal4s.runtime.cats.CatsInstances.given, surreal4s.runtime.zio.ZioInstances.given, " +
+    "surreal4s.runtime.kyo.KyoInstances.given or surreal4s.runtime.rapid.RapidInstances.given"
 )
 trait Streamable[S[*], A]
 
@@ -14,8 +14,8 @@ object Streamable:
     cached.asInstanceOf[Streamable[S, A]]
 
 @annotation.implicitNotFound(
-  "No StreamBridge[${F}, ${S}]. A runtime module supplies it: import surreal4s.cats.CatsInstances.given, surreal4s.zio.ZioInstances.given, " +
-    "surreal4s.kyo.KyoInstances.given or surreal4s.rapid.RapidInstances.given"
+  "No StreamBridge[${F}, ${S}]. A runtime module supplies it: import surreal4s.runtime.cats.CatsInstances.given, surreal4s.runtime.zio.ZioInstances.given, " +
+    "surreal4s.runtime.kyo.KyoInstances.given or surreal4s.runtime.rapid.RapidInstances.given"
 )
 trait StreamBridge[F[*], S[*]]:
   def unfoldChunks[R, A](

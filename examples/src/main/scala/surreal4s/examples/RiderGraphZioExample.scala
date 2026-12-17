@@ -3,9 +3,9 @@ package surreal4s.examples
 import zio.{Scope, ZIO, ZIOAppDefault}
 
 import surreal4s.*
-import surreal4s.zio.*
+import surreal4s.runtime.zio.*
 import surreal4s.codec.SurrealCodec
-import surreal4s.zio.ZioInstances.given
+import surreal4s.runtime.zio.ZioInstances.given
 
 object RiderGraphZioExample extends ZIOAppDefault:
 

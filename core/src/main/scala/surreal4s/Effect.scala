@@ -10,8 +10,8 @@ enum ExitCase:
   case Canceled
 
 @annotation.implicitNotFound(
-  "No Effect[${F}]. A runtime module supplies it: import surreal4s.cats.CatsInstances.given, surreal4s.zio.ZioInstances.given, " +
-    "surreal4s.kyo.KyoInstances.given or surreal4s.rapid.RapidInstances.given"
+  "No Effect[${F}]. A runtime module supplies it: import surreal4s.runtime.cats.CatsInstances.given, surreal4s.runtime.zio.ZioInstances.given, " +
+    "surreal4s.runtime.kyo.KyoInstances.given or surreal4s.runtime.rapid.RapidInstances.given"
 )
 trait Effect[F[*]]:
   def pure[A](a: A): F[A]

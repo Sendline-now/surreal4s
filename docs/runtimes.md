@@ -13,10 +13,10 @@ import:
 
 | Module | Effect | Stream | Import | Notes |
 | --- | --- | --- | --- | --- |
-| `surreal4s-cats` | any `F` with `cats.effect.kernel.Async` | `fs2.Stream` | `surreal4s.cats.CatsInstances.given` | alias `CatsStream[F]` |
-| `surreal4s-zio` | `zio.Task` | `zio.stream.ZStream` | `surreal4s.zio.ZioInstances.given` | alias `ZioStream` |
-| `surreal4s-kyo` | `A < (Async & Abort[Throwable])` | `kyo.Stream` | `surreal4s.kyo.KyoInstances.given` | aliases `KIO`, `KStream`; requires JDK 25 |
-| `surreal4s-rapid` | `rapid.Task` | `rapid.Stream` | `surreal4s.rapid.RapidInstances.given` | alias `RapidStream` |
+| `surreal4s-cats` | any `F` with `cats.effect.kernel.Async` | `fs2.Stream` | `surreal4s.runtime.cats.CatsInstances.given` | alias `CatsStream[F]` |
+| `surreal4s-zio` | `zio.Task` | `zio.stream.ZStream` | `surreal4s.runtime.zio.ZioInstances.given` | alias `ZioStream` |
+| `surreal4s-kyo` | `A < (Async & Abort[Throwable])` | `kyo.Stream` | `surreal4s.runtime.kyo.KyoInstances.given` | aliases `KIO`, `KStream`; requires JDK 25 |
+| `surreal4s-rapid` | `rapid.Task` | `rapid.Stream` | `surreal4s.runtime.rapid.RapidInstances.given` | alias `RapidStream` |
 
 * [Acquiring the client](#acquiring-the-client)
 * [How the runtimes differ](#how-the-runtimes-differ)
@@ -30,8 +30,8 @@ yourself. Every runtime module also provides `SurrealClientResource` in that run
 
 ```scala
 // cats — cats.effect.Resource[F, SurrealClient[F, CatsStream[F]]]
-import surreal4s.cats.SurrealClientResource
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.SurrealClientResource
+import surreal4s.runtime.cats.CatsInstances.given
 
 SurrealClientResource[IO](settings).use { client =>
   client.select(machines).stream.compile.toVector
@@ -41,8 +41,8 @@ SurrealClientResource[IO](settings).use { client =>
 ```scala
 // zio — ZIO[Scope, Throwable, SurrealClient[Task, ZioStream]] (plus SurrealClientResource.layer)
 import zio.ZIO
-import surreal4s.zio.SurrealClientResource
-import surreal4s.zio.ZioInstances.given
+import surreal4s.runtime.zio.SurrealClientResource
+import surreal4s.runtime.zio.ZioInstances.given
 
 ZIO.scoped {
   for
@@ -55,8 +55,8 @@ ZIO.scoped {
 ```scala
 // kyo — SurrealClient[KIO, KStream] < (Scope & Async & Abort[Throwable])
 import kyo.Scope
-import surreal4s.kyo.SurrealClientResource
-import surreal4s.kyo.KyoInstances.given
+import surreal4s.runtime.kyo.SurrealClientResource
+import surreal4s.runtime.kyo.KyoInstances.given
 
 Scope.run {
   for
@@ -68,8 +68,8 @@ Scope.run {
 
 ```scala
 // rapid — bracket callback (rapid has no composable Resource/Scope value)
-import surreal4s.rapid.SurrealClientResource
-import surreal4s.rapid.RapidInstances.given
+import surreal4s.runtime.rapid.SurrealClientResource
+import surreal4s.runtime.rapid.RapidInstances.given
 
 SurrealClientResource(settings) { client =>
   client.select(machines).stream.toVector

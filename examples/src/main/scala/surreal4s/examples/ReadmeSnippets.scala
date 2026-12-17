@@ -12,11 +12,11 @@ import zio.{Task as ZTask, ZIO}
 
 import surreal4s.*
 import surreal4s.sql.*
-import surreal4s.cats.{CatsStream, SurrealClientResource as CatsClientResource}
+import surreal4s.runtime.cats.{CatsStream, SurrealClientResource as CatsClientResource}
 import surreal4s.codec.{CborCodec, DecodingError, FieldNaming, SurrealCodec, SurrealDecoder}
 import surreal4s.testkit.{FaultProxy, RecordingObserver, ScriptedLiveFrame, ScriptedStreamFrame, ScriptedTransport}
 
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.CatsInstances.given
 
 object ReadmeSnippets:
   private type S[A] = CatsStream[IO][A]
@@ -270,8 +270,8 @@ object ReadmeSnippets:
 
   def otherRuntimes(settings: ClientSettings): Unit =
     val zioProg: ZTask[Vector[Record[Machine]]] =
-      import surreal4s.zio.SurrealClientResource
-      import surreal4s.zio.ZioInstances.given
+      import surreal4s.runtime.zio.SurrealClientResource
+      import surreal4s.runtime.zio.ZioInstances.given
       ZIO.scoped {
         for
           client <- SurrealClientResource(settings)
@@ -280,8 +280,8 @@ object ReadmeSnippets:
       }
 
     val kyoProg =
-      import surreal4s.kyo.SurrealClientResource
-      import surreal4s.kyo.KyoInstances.given
+      import surreal4s.runtime.kyo.SurrealClientResource
+      import surreal4s.runtime.kyo.KyoInstances.given
       KyoScope.run {
         for
           client <- SurrealClientResource(settings)
@@ -290,8 +290,8 @@ object ReadmeSnippets:
       }
 
     val rapidProg =
-      import surreal4s.rapid.SurrealClientResource
-      import surreal4s.rapid.RapidInstances.given
+      import surreal4s.runtime.rapid.SurrealClientResource
+      import surreal4s.runtime.rapid.RapidInstances.given
       SurrealClientResource(settings)(client => client.select(machines).stream.toVector)
 
     val _ = (zioProg, kyoProg, rapidProg)

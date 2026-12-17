@@ -3,7 +3,7 @@ package surreal4s.examples
 import rapid.Task
 
 import surreal4s.*
-import surreal4s.rapid.*
+import surreal4s.runtime.rapid.*
 import surreal4s.codec.SurrealCodec
 
 object RiderGraphRapidExample:

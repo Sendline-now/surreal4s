@@ -61,8 +61,8 @@ Add a runtime module. This example uses `cats-effect`:
 
 ```scala
 libraryDependencies ++= Seq(
-  "now.sendline" %% "surreal4s-cats"    % "0.1.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
-  "now.sendline" %% "surreal4s-testkit" % "0.1.0" % Test, // optional: ScriptedTransport and FaultProxy
+  "now.sendline" %% "surreal4s-cats"    % "0.2.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
+  "now.sendline" %% "surreal4s-testkit" % "0.2.0" % Test, // optional: ScriptedTransport and FaultProxy
 )
 ```
 
@@ -78,10 +78,10 @@ A complete application. It uses the `main` namespace and `main` database that a 
 import cats.effect.{IO, IOApp}
 
 import surreal4s.*
-import surreal4s.cats.SurrealClientResource
+import surreal4s.runtime.cats.SurrealClientResource
 import surreal4s.codec.SurrealCodec
 
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.CatsInstances.given
 
 final case class Rider(name: String, country: String) derives SurrealCodec
 final case class Machine(model: String, cc: Int) derives SurrealCodec
@@ -225,10 +225,10 @@ More in [Testing](docs/testing.md).
 
 | Module | Effect | Stream | Import |
 | --- | --- | --- | --- |
-| `surreal4s-cats` | any `F` with `cats.effect.kernel.Async` | `fs2.Stream` | `surreal4s.cats.CatsInstances.given` |
-| `surreal4s-zio` | `zio.Task` | `zio.stream.ZStream` | `surreal4s.zio.ZioInstances.given` |
-| `surreal4s-kyo` | `A < (Async & Abort[Throwable])` | `kyo.Stream` | `surreal4s.kyo.KyoInstances.given` |
-| `surreal4s-rapid` | `rapid.Task` | `rapid.Stream` | `surreal4s.rapid.RapidInstances.given` |
+| `surreal4s-cats` | any `F` with `cats.effect.kernel.Async` | `fs2.Stream` | `surreal4s.runtime.cats.CatsInstances.given` |
+| `surreal4s-zio` | `zio.Task` | `zio.stream.ZStream` | `surreal4s.runtime.zio.ZioInstances.given` |
+| `surreal4s-kyo` | `A < (Async & Abort[Throwable])` | `kyo.Stream` | `surreal4s.runtime.kyo.KyoInstances.given` |
+| `surreal4s-rapid` | `rapid.Task` | `rapid.Stream` | `surreal4s.runtime.rapid.RapidInstances.given` |
 
 To change runtime, swap the module and the import. The database calls stay the same. Acquiring the client follows each
 runtime's own resource idiom. See [Runtimes](docs/runtimes.md).
@@ -259,7 +259,7 @@ shown across this README and the guides. Other documents: [CHANGELOG.md](CHANGEL
 Published for `Scala 3.9 LTS` under `now.sendline`:
 
 ```scala
-"now.sendline" %% "surreal4s-<module>" % "0.1.0"
+"now.sendline" %% "surreal4s-<module>" % "0.2.0"
 ```
 
 | | Module | External runtime deps | Notes |
@@ -301,7 +301,7 @@ integration and fault-injection suites run against `surrealdb/surrealdb:v4.0.2`.
 
 ## Compatibility
 
-Binary compatibility is checked by [MiMa](https://github.com/lightbend/mima) on every build, with `0.1.0` as the first
+Binary compatibility is checked by [MiMa](https://github.com/lightbend/mima) on every build, with `0.2.0` as the first
 baseline (`versionScheme := "semver-spec"`). `surreal4s-kyo` sits outside the binary-compatibility promise while
 kyo is on a release candidate.
 

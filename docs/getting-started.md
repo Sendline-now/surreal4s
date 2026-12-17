@@ -18,8 +18,8 @@ Pick one runtime module:
 
 ```scala
 libraryDependencies ++= Seq(
-  "now.sendline" %% "surreal4s-cats"    % "0.1.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
-  "now.sendline" %% "surreal4s-testkit" % "0.1.0" % Test, // optional: ScriptedTransport, FaultProxy
+  "now.sendline" %% "surreal4s-cats"    % "0.2.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
+  "now.sendline" %% "surreal4s-testkit" % "0.2.0" % Test, // optional: ScriptedTransport, FaultProxy
 )
 ```
 
@@ -39,10 +39,10 @@ Requirements:
 import cats.effect.{IO, IOApp}
 
 import surreal4s.*
-import surreal4s.cats.SurrealClientResource
+import surreal4s.runtime.cats.SurrealClientResource
 import surreal4s.codec.SurrealCodec
 
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.CatsInstances.given
 
 final case class Rider(name: String, country: String) derives SurrealCodec
 final case class Machine(model: String, cc: Int) derives SurrealCodec
@@ -78,7 +78,7 @@ object Main extends IOApp.Simple:
 
 What each part does:
 
-* `import surreal4s.cats.CatsInstances.given` selects the runtime. It brings `Effect[F]`, `StreamBridge[F, S]` and
+* `import surreal4s.runtime.cats.CatsInstances.given` selects the runtime. It brings `Effect[F]`, `StreamBridge[F, S]` and
   `Streamable[S, A]` into scope.
 * `derives SurrealCodec` explicitly derives CBOR encoding and decoding for each case class. Nothing derives silently.
 * `Table[Rider]("rider")` binds the table name `"rider"` to the model `Rider`. `riders.id("jett")` constructs a typed
@@ -117,7 +117,7 @@ What each part does:
 | `surreal4s` | `SurrealClient`, `SurrealSession`, `SurrealConnectionOps`, `SurrealTransaction`, `SurrealOps`, `ClientSettings`, `Auth`, `Tokens`, `ReconnectPolicy`, `RetryPolicy`, `StreamBufferOptions`, `QueryOptions`, `Table`, `TableQuery`, `RecordIds`, `Edge`, `EdgeStep`, `EdgePath`, `GraphPath`, `NodeArrow`, `EdgeArrow`, `Field`, `FieldRef`, `Predicate`, `Sort`, `Update`, `Read`, `TableRead`, `StatementResult`, `LiveRead`, `LiveEvent`, `LiveDiffEvent`, `TransactionOptions`, `Isolation`, `ReadOnlyOptions`, `Observer`, `ObserverEvent`, `SurrealError`, `Effect`, `StreamBridge`, `Streamable`, `RecordId`, `RecordKey`, `RecordRange`, `Record`, `EdgeRecord`, `RecordArrow`, `SurrealValue`, lossless 4.0 scalar/temporal/geo types |
 | `surreal4s.sql` | `sql"..."` interpolator, `Sql`, `Identifier` |
 | `surreal4s.codec` | `SurrealEncoder`, `SurrealDecoder`, `SurrealCodec`, `CborCodec`, `CborReader`, `CborWriter`, `FieldNaming`, `DecodingError`, `FieldPath`, `PathSegment` |
-| `surreal4s.cats`, `surreal4s.zio`, `surreal4s.kyo`, `surreal4s.rapid` | `SurrealClientResource`, stream/effect aliases (`CatsStream`, `ZioStream`, `KIO`, `KStream`, `RapidStream`), and `<Runtime>Instances.given` |
+| `surreal4s.runtime.cats`, `surreal4s.runtime.zio`, `surreal4s.runtime.kyo`, `surreal4s.runtime.rapid` | `SurrealClientResource`, stream/effect aliases (`CatsStream`, `ZioStream`, `KIO`, `KStream`, `RapidStream`), and `<Runtime>Instances.given` |
 | `surreal4s.testkit` | `ScriptedTransport`, `RecordedRequest`, `RecordedSession`, `ScriptedStreamFrame`, `ScriptedStreamSink`, `ScriptedLiveFrame`, `RecordingObserver`, `FaultProxy`, `RuntimeLaws` |
 
 ## Another runtime

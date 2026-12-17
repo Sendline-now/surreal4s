@@ -10,8 +10,8 @@ import javax.net.ssl.SSLContext
 import scala.concurrent.duration.*
 
 import surreal4s.*
-import surreal4s.cats.SurrealClientResource
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.SurrealClientResource
+import surreal4s.runtime.cats.CatsInstances.given
 
 val settings = ClientSettings
   .of("wss://db.example.com/ns/app/db/main/rpc")

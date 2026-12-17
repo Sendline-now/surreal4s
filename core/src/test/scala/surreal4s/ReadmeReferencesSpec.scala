@@ -60,7 +60,7 @@ object ReadmeReferencesSpec:
     "Streamable"            -> "core/src/main/scala/surreal4s/StreamBridge.scala",
     "SurrealBigDecimal"     -> "codec/src/main/scala/surreal4s/SurrealTypes.scala",
     "SurrealClient"         -> "core/src/main/scala/surreal4s/SurrealClient.scala",
-    "SurrealClientResource" -> "runtime/zio/src/main/scala/surreal4s/zio/SurrealClientResource.scala",
+    "SurrealClientResource" -> "runtime/zio/src/main/scala/surreal4s/runtime/zio/SurrealClientResource.scala",
     "SurrealCodec"          -> "codec/src/main/scala/surreal4s/codec/SurrealCodec.scala",
     "SurrealConnectionOps"  -> "core/src/main/scala/surreal4s/SurrealClient.scala",
     "SurrealDate"           -> "codec/src/main/scala/surreal4s/SurrealTypes.scala",

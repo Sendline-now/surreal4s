@@ -11,8 +11,8 @@ import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
 
 import surreal4s.{ClientSettings, SurrealClient}
-import surreal4s.cats.*
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.*
+import surreal4s.runtime.cats.CatsInstances.given
 import surreal4s.sql.{Identifier, Sql}
 
 final class SurrealTestServer private (

@@ -4,8 +4,8 @@ import cats.effect.{IO, IOApp}
 
 import surreal4s.*
 import surreal4s.sql.*
-import surreal4s.cats.*
-import surreal4s.cats.CatsInstances.given
+import surreal4s.runtime.cats.*
+import surreal4s.runtime.cats.CatsInstances.given
 import surreal4s.codec.{SurrealCodec, SurrealDecoder}
 
 object RiderGraphCatsExample extends IOApp.Simple:

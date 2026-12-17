@@ -39,8 +39,8 @@ final class MultiRuntimeItSpec extends AnyWordSpec, Matchers, BeforeAndAfterAll:
 
   "All four effect runtimes against real SurrealDB 4.0.2" should {
     "write and traverse the rider -> machine graph on cats-effect + fs2" in {
-      import surreal4s.cats.*
-      import surreal4s.cats.CatsInstances.given
+      import surreal4s.runtime.cats.*
+      import surreal4s.runtime.cats.CatsInstances.given
 
       val result = SurrealClientResource[IO](freshSettings()).use { client =>
         for
@@ -56,8 +56,8 @@ final class MultiRuntimeItSpec extends AnyWordSpec, Matchers, BeforeAndAfterAll:
     }
 
     "write, traverse, rollback transactions, and recover from disconnect on ZIO + ZStream" in {
-      import surreal4s.zio.*
-      import surreal4s.zio.ZioInstances.given
+      import surreal4s.runtime.zio.*
+      import surreal4s.runtime.zio.ZioInstances.given
 
       val proxy = new FaultProxy(server.host, server.port)
       try
@@ -87,8 +87,8 @@ final class MultiRuntimeItSpec extends AnyWordSpec, Matchers, BeforeAndAfterAll:
     }
 
     "write, traverse, use withAuthProvider, rollback transactions, and recover from disconnect on Kyo" in {
-      import surreal4s.kyo.*
-      import surreal4s.kyo.KyoInstances.given
+      import surreal4s.runtime.kyo.*
+      import surreal4s.runtime.kyo.KyoInstances.given
 
       given AllowUnsafe = AllowUnsafe.embrace.danger
       val proxy         = new FaultProxy(server.host, server.port)
@@ -121,9 +121,9 @@ final class MultiRuntimeItSpec extends AnyWordSpec, Matchers, BeforeAndAfterAll:
     }
 
     "write, traverse, rollback transactions, and recover from disconnect on Rapid" in {
-      import _root_.rapid.Task
-      import surreal4s.rapid.*
-      import surreal4s.rapid.RapidInstances.given
+      import rapid.Task
+      import surreal4s.runtime.rapid.*
+      import surreal4s.runtime.rapid.RapidInstances.given
 
       val proxy = new FaultProxy(server.host, server.port)
       try
