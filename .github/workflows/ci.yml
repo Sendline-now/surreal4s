@@ -42,7 +42,7 @@ jobs:
             ${{ runner.os }}-sbt-
 
       - name: Check formatting
-        run: sbt "scalafmtCheckAll; scalafmtSbtCheck; it/scalafmtCheckAll; benchmarks/scalafmtCheckAll"
+        run: sbt "scalafmtCheckAll; scalafmtSbtCheck; it/scalafmtCheckAll; benchmarks/scalafmtCheckAll; clientBenchmarks/scalafmtCheckAll"
 
       - name: Compile
         run: sbt "Test/compile; it/Test/compile; benchmarks/compile"

@@ -17,7 +17,7 @@ macro and inline expansion on the newest Scala 3 release.
 sbt compile
 sbt "testOnly *"
 sbt "it/testOnly *"
-sbt "scalafmtCheckAll; scalafmtSbtCheck; it/scalafmtCheckAll; benchmarks/scalafmtCheckAll"
+sbt "scalafmtCheckAll; scalafmtSbtCheck; it/scalafmtCheckAll; benchmarks/scalafmtCheckAll; clientBenchmarks/scalafmtCheckAll"
 ```
 
 sbt 2 takes multiple tasks in a single quoted string separated by `;`. Because sbt 2 caches `test`
@@ -44,6 +44,7 @@ sbt "cats/testOnly *"
 | `testkit` | `ScriptedTransport`, `RecordingObserver`, `FaultProxy`, and shared runtime law tests |
 | `examples` | Compile-checked examples across all four runtimes |
 | `benchmarks` | JMH benchmarks for `surreal4s-codec` |
+| `benchmarks/client` | JMH benchmarks of the clients on a live server; a module of its own, because the official Java SDK is a download of 574 MB |
 | `it` | Integration and fault-injection tests against real SurrealDB 4.x via Testcontainers (needs Docker) |
 
 ## Adding a new runtime backend

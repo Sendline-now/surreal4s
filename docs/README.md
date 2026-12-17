@@ -41,7 +41,7 @@ Each guide starts with a working example and then lists the details and sharp ed
 * [CHANGELOG.md](../CHANGELOG.md): notable changes per release.
 * [COMPATIBILITY.md](../COMPATIBILITY.md): binary compatibility rules and Scala/Java/SurrealDB versions.
 * [DESIGN.md](../DESIGN.md): why the API and transport have the shape they have.
-* [BENCHMARKS.md](../BENCHMARKS.md): the JMH CBOR codec benchmark harness and how to run it.
+* [BENCHMARKS.md](../BENCHMARKS.md): `surreal4s` next to the official Java SDK, its codec next to `borer`, and the runtimes.
 * [ROADMAP.md](../ROADMAP.md): what is deliberately left out for now.
 * [examples/](../examples/src/main/scala/surreal4s/examples): runnable applications for all four runtimes, and
   [`ReadmeSnippets.scala`](../examples/src/main/scala/surreal4s/examples/ReadmeSnippets.scala), which compiles the
