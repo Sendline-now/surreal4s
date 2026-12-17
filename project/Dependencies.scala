@@ -16,7 +16,8 @@ object Dependencies {
 
     val rapid = "2.10.0"
 
-    val borer = "1.19.0"
+    val borer      = "1.19.0"
+    val surrealSdk = "3.0.0"
 
     val scalatest      = "3.2.20"
     val snakeYaml      = "2.4"
@@ -52,9 +53,11 @@ object Dependencies {
   }
 
   object Benchmarks {
-    val borer = "io.bullet" %% "borer-core" % Versions.borer
+    val borer           = "io.bullet"    %% "borer-core"       % Versions.borer
+    val borerDerivation = "io.bullet"    %% "borer-derivation" % Versions.borer
+    val surrealSdk      = "com.surrealdb" % "surrealdb"        % Versions.surrealSdk
 
-    val all: Seq[ModuleID] = Seq(borer)
+    val all: Seq[ModuleID] = Seq(borer, borerDerivation)
   }
 
   object Testing {
