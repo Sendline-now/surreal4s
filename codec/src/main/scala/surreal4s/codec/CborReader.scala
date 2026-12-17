@@ -1,6 +1,7 @@
 package surreal4s.codec
 
-import java.nio.ByteBuffer
+import java.nio.{ByteBuffer, ByteOrder}
+import java.lang.invoke.{MethodHandles, VarHandle}
 import java.math.BigInteger
 import java.util.{Arrays, UUID}
 import java.io.ByteArrayOutputStream
@@ -19,7 +20,8 @@ final class CborReader(
   def this(bytes: Array[Byte], cbor2: Boolean) = this(bytes, bytes.length, cbor2)
   def this(bytes: Array[Byte]) = this(bytes, bytes.length, true)
 
-  private var pos = 0
+  private var pos     = 0
+  private var integer = 0L
 
   def position: Int = pos
 
@@ -168,18 +170,26 @@ final class CborReader(
 
   def readLong(path: FieldPath): Either[DecodingError, Long] =
     runSafely {
-      val n = readIntegerBigIntUnsafe(path, "Long")
-      if n.isValidLong
-      then n.toLong
-      else fail(DecodingError.NumericOverflow(path, n.toString, "Long"))
+      val start = pos
+      if readPlainInteger(path) && true then integer
+      else
+        pos = start
+        val n = readIntegerBigIntUnsafe(path, "Long")
+        if n.isValidLong
+        then n.toLong
+        else fail(DecodingError.NumericOverflow(path, n.toString, "Long"))
     }
 
   def readInt(path: FieldPath): Either[DecodingError, Int] =
     runSafely {
-      val n = readIntegerBigIntUnsafe(path, "Int")
-      if n.isValidInt
-      then n.toInt
-      else fail(DecodingError.NumericOverflow(path, n.toString, "Int"))
+      val start = pos
+      if readPlainInteger(path) && integer.isValidInt then integer.toInt
+      else
+        pos = start
+        val n = readIntegerBigIntUnsafe(path, "Int")
+        if n.isValidInt
+        then n.toInt
+        else fail(DecodingError.NumericOverflow(path, n.toString, "Int"))
     }
 
   def readShort(path: FieldPath): Either[DecodingError, Short] =
@@ -245,7 +255,36 @@ final class CborReader(
   def skipValue(path: FieldPath = FieldPath.Root): Either[DecodingError, Unit] =
     runSafely(skipValueUnsafe(path, 0))
 
-  private def runSafely[A](body: => A): Either[DecodingError, A] =
+  private[codec] def skipKey(encoded: Array[Byte]): Boolean =
+    val end     = pos + encoded.length
+    val matches = end <= limit && Arrays.equals(buf, pos, end, encoded, 0, encoded.length)
+    if matches then pos = end
+    matches
+
+  private def readPlainInteger(path: FieldPath): Boolean =
+    val b  = readByteUnsafe(path)
+    val ai = b & 0x1f
+    (b >>> 5) match
+      case 0 =>
+        integer = readUnsignedArgUnsafe(ai, path)
+        integer >= 0L
+      case 1 =>
+        val arg = readUnsignedArgUnsafe(ai, path)
+        integer = -1L - arg
+        arg >= 0L
+      case 6 =>
+        val tag = readUnsignedArgUnsafe(ai, path)
+        cbor2 && (tag == 184L || tag == 182L || tag == 180L) && pos < limit && (buf(pos) & 0xff) < 0x40 && {
+          integer = readRawSignedLongUnsafe(path)
+          if tag == 184L then integer.isValidInt
+          else if tag == 182L then integer.isValidShort
+          else integer.isValidByte
+        }
+      case _ => false
+    end match
+  end readPlainInteger
+
+  private inline def runSafely[A](inline body: A): Either[DecodingError, A] =
     try Right(body)
     catch case e: CborReader.ReadFailure => Left(e.error)
 
@@ -263,21 +302,23 @@ final class CborReader(
     pos += 1
     b
 
+  private def requireBytes(count: Int, path: FieldPath): Unit =
+    if count > limit - pos
+    then fail(DecodingError.MalformedCbor(path, "Unexpected end of CBOR input"))
+
   private def readUnsignedArgUnsafe(ai: Int, path: FieldPath): Long =
     if ai < 24 then ai.toLong
     else if ai == 24 then readByteUnsafe(path).toLong
     else if ai == 25 then (readByteUnsafe(path).toLong << 8) | readByteUnsafe(path).toLong
     else if ai == 26 then
-      (readByteUnsafe(path).toLong << 24) |
-        (readByteUnsafe(path).toLong << 16) |
-        (readByteUnsafe(path).toLong << 8) |
-        readByteUnsafe(path).toLong
+      requireBytes(4, path)
+      val v = (CborReader.Ints.get(buf, pos): Int).toLong & 0xffffffffL
+      pos += 4
+      v
     else if ai == 27 then
-      var v = 0L
-      var i = 0
-      while i < 8 do
-        v = (v << 8) | readByteUnsafe(path).toLong
-        i += 1
+      requireBytes(8, path)
+      val v = CborReader.Longs.get(buf, pos): Long
+      pos += 8
       v
     else fail(DecodingError.MalformedCbor(path, s"Invalid additional info: $ai"))
   end readUnsignedArgUnsafe
@@ -396,20 +437,8 @@ final class CborReader(
     if ai == 25 then
       val bits = (readByteUnsafe(path) << 8) | readByteUnsafe(path)
       CborValidation.halfToFloat(bits).toDouble
-    else if ai == 26 then
-      val bits =
-        (readByteUnsafe(path) << 24) |
-          (readByteUnsafe(path) << 16) |
-          (readByteUnsafe(path) << 8) |
-          readByteUnsafe(path)
-      java.lang.Float.intBitsToFloat(bits).toDouble
-    else if ai == 27 then
-      var bits = 0L
-      var i    = 0
-      while i < 8 do
-        bits = (bits << 8) | readByteUnsafe(path).toLong
-        i += 1
-      java.lang.Double.longBitsToDouble(bits)
+    else if ai == 26 then java.lang.Float.intBitsToFloat(readUnsignedArgUnsafe(ai, path).toInt).toDouble
+    else if ai == 27 then java.lang.Double.longBitsToDouble(readUnsignedArgUnsafe(ai, path))
     else fail(DecodingError.MalformedCbor(path, s"Invalid float additional info: $ai"))
 
   private def readIntegerBigIntUnsafe(path: FieldPath, targetType: String): BigInt =
@@ -1238,6 +1267,9 @@ final class CborReader(
 
 object CborReader:
   val MaxNestingDepth: Int = 128
+
+  private val Ints: VarHandle  = MethodHandles.byteArrayViewVarHandle(classOf[Array[Int]], ByteOrder.BIG_ENDIAN)
+  private val Longs: VarHandle = MethodHandles.byteArrayViewVarHandle(classOf[Array[Long]], ByteOrder.BIG_ENDIAN)
 
   private final class ReadFailure(val error: DecodingError) extends RuntimeException(null, null, false, false)
 

@@ -1,6 +1,8 @@
 package surreal4s.codec
 
 import java.math.BigInteger
+import java.nio.ByteOrder
+import java.lang.invoke.{MethodHandles, VarHandle}
 import java.util.{Arrays, UUID}
 import java.nio.charset.StandardCharsets
 import java.time.{Instant, LocalDate, LocalDateTime, LocalTime, ZoneOffset}
@@ -73,6 +75,8 @@ final class CborWriter(initialCapacity: Int = 128, val cbor2: Boolean = true):
 
   def writeMapHeader(count: Int): Unit = writeHead(5, count.toLong)
 
+  private[codec] def setSmallMapHeader(position: Int, count: Int): Unit = buf(position) = (0xa0 | count).toByte
+
   def writeNone(): Unit =
     grow(2)
     buf(len) = 0xc6.toByte
@@ -105,33 +109,26 @@ final class CborWriter(initialCapacity: Int = 128, val cbor2: Boolean = true):
       buf(len + 2) = 0x00.toByte
       len += 3
     else
-      CborValidation.doubleToFloatExact(value) match
-        case Some(f) =>
-          CborValidation.floatToHalfExact(f) match
-            case Some(h) =>
-              grow(3)
-              buf(len) = 0xf9.toByte
-              buf(len + 1) = ((h >>> 8) & 0xff).toByte
-              buf(len + 2) = (h & 0xff).toByte
-              len += 3
-            case None    =>
-              val fb = java.lang.Float.floatToRawIntBits(f)
-              grow(5)
-              buf(len) = 0xfa.toByte
-              buf(len + 1) = ((fb >>> 24) & 0xff).toByte
-              buf(len + 2) = ((fb >>> 16) & 0xff).toByte
-              buf(len + 3) = ((fb >>> 8) & 0xff).toByte
-              buf(len + 4) = (fb & 0xff).toByte
-              len += 5
-        case None    =>
-          val db = java.lang.Double.doubleToRawLongBits(value)
-          grow(9)
-          buf(len) = 0xfb.toByte
-          var i  = 0
-          while i < 8 do
-            buf(len + 1 + i) = ((db >>> (56 - i * 8)) & 0xffL).toByte
-            i += 1
-          len += 9
+      val single = value.toFloat
+      val bits   = java.lang.Double.doubleToRawLongBits(value)
+      if java.lang.Double.doubleToRawLongBits(single.toDouble) != bits then
+        grow(9)
+        buf(len) = 0xfb.toByte
+        CborWriter.Longs.set(buf, len + 1, bits)
+        len += 9
+      else
+        val half = CborValidation.halfBits(single)
+        if half >= 0 then
+          grow(3)
+          buf(len) = 0xf9.toByte
+          buf(len + 1) = (half >>> 8).toByte
+          buf(len + 2) = half.toByte
+          len += 3
+        else
+          grow(5)
+          buf(len) = 0xfa.toByte
+          CborWriter.Ints.set(buf, len + 1, java.lang.Float.floatToRawIntBits(single))
+          len += 5
   end writeFloat64
 
   def writeI8(value: Byte): Unit =
@@ -204,21 +201,21 @@ final class CborWriter(initialCapacity: Int = 128, val cbor2: Boolean = true):
 
   def writeText(value: String): Unit =
     val n     = value.length
-    var ascii = true
+    val start = len
+    writeHead(3, n.toLong)
+    grow(n)
+    val out   = buf
+    val from  = len
+    var seen  = 0
     var i     = 0
-    while i < n && ascii do
-      if value.charAt(i) >= 0x80
-      then ascii = false
+    while i < n do
+      val ch = value.charAt(i)
+      seen |= ch
+      out(from + i) = ch.toByte
       i += 1
-    if ascii then
-      writeHead(3, n.toLong)
-      grow(n)
-      i = 0
-      while i < n do
-        buf(len + i) = value.charAt(i).toByte
-        i += 1
-      len += n
+    if seen < 0x80 then len += n
     else
+      len = start
       var j       = 0
       while j < n do
         val ch = value.charAt(j)
@@ -490,4 +487,7 @@ final class CborWriter(initialCapacity: Int = 128, val cbor2: Boolean = true):
   end writeValueDepth
 
 object CborWriter:
+  private val Ints: VarHandle  = MethodHandles.byteArrayViewVarHandle(classOf[Array[Int]], ByteOrder.BIG_ENDIAN)
+  private val Longs: VarHandle = MethodHandles.byteArrayViewVarHandle(classOf[Array[Long]], ByteOrder.BIG_ENDIAN)
+
   val MaxNestingDepth: Int = 128
