@@ -119,7 +119,7 @@ final class SdkOps extends ClientOps:
   def insertMany(orders: Seq[Order]): Any = client.insert(classOf[SdkOrder], "inserted", orders.map(SdkOps.from)*)
 
   def updateOne(number: Int, total: Double): Any =
-    client.update(classOf[SdkOrder], SdkRecordId("purchase", number.toLong), UpType.MERGE, java.util.Map.of("total", total).asInstanceOf[SdkOrder])
+    client.update(SdkRecordId("purchase", number.toLong), UpType.MERGE, java.util.Map.of("total", total)).get(classOf[SdkOrder])
 
   def totals(found: Seq[SdkOrder]): Seq[Double] = found.map(_.total)
   def close(): Unit                             = client.close()
