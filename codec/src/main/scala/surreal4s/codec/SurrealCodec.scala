@@ -124,46 +124,49 @@ object SurrealEncoder:
       encoders: Array[SurrealEncoder[Any]],
   ): SurrealEncoder[A] =
     val fieldNameSet = labels.toSet
+    val wire         = WireNames(labels)
     new ProductEncoder[A]:
       override val productFieldNames: Set[String] = fieldNameSet
 
       def encode(value: A, writer: CborWriter, naming: FieldNaming): Unit =
-        val prod  = value.asInstanceOf[Product]
-        val n     = labels.length
-        var count = 0
-        var i     = 0
-        while i < n do
-          if !encoders(i).isOmitted(prod.productElement(i))
-          then count += 1
-          i += 1
-        writer.writeMapHeader(count)
-        i = 0
-        while i < n do
-          val elem = prod.productElement(i)
-          if !encoders(i).isOmitted(elem) then
-            writer.writeText(naming.encode(labels(i)))
-            encoders(i).encode(elem, writer, naming)
-          i += 1
+        write(value.asInstanceOf[Product], null, null, writer, naming)
 
       def encodeWithDiscriminator(value: A, discKey: String, discValue: String, writer: CborWriter, naming: FieldNaming): Unit =
-        val prod  = value.asInstanceOf[Product]
-        val n     = labels.length
-        var count = 1
-        var i     = 0
+        write(value.asInstanceOf[Product], discKey, discValue, writer, naming)
+
+      private def write(value: Product, discKey: String, discValue: String, writer: CborWriter, naming: FieldNaming): Unit =
+        val keys   = wire.of(naming).keys
+        val n      = labels.length
+        val extra  = if discKey == null then 0 else 1
+        val small  = n + extra < 24
+        val header = writer.size
+        writer.writeMapHeader(if small then 0 else extra + present(value))
+        if discKey != null then
+          writer.writeText(discKey)
+          writer.writeText(discValue)
+        var count  = extra
+        var i      = 0
         while i < n do
-          if !encoders(i).isOmitted(prod.productElement(i))
+          val elem    = value.productElement(i)
+          val encoder = encoders(i)
+          if !encoder.isOmitted(elem) then
+            writer.writeRawCbor(keys(i))
+            encoder.encode(elem, writer, naming)
+            count += 1
+          i += 1
+        if small
+        then writer.setSmallMapHeader(header, count)
+      end write
+
+      private def present(value: Product): Int =
+        var count = 0
+        var i     = 0
+        while i < labels.length do
+          if !encoders(i).isOmitted(value.productElement(i))
           then count += 1
           i += 1
-        writer.writeMapHeader(count)
-        writer.writeText(discKey)
-        writer.writeText(discValue)
-        i = 0
-        while i < n do
-          val elem = prod.productElement(i)
-          if !encoders(i).isOmitted(elem) then
-            writer.writeText(naming.encode(labels(i)))
-            encoders(i).encode(elem, writer, naming)
-          i += 1
+        count
+  end productEncoder
 
   def sumEncoder[A](
       ordinalOf: A => Int,
@@ -347,73 +350,92 @@ object SurrealDecoder:
       fromProduct: Product => A,
       defaults: Array[Option[() => Any]] = Array.empty,
   ): SurrealDecoder[A] =
-    val defaultIndex = labels.zipWithIndex.toMap
     val fieldNameSet = labels.toSet
+    val wire         = WireNames(labels)
     new ProductDecoder[A]:
       val typeName: String                        = name
       override val productFieldNames: Set[String] = fieldNameSet
+      private val order: Array[Int]               = Array.range(0, labels.length)
 
       def decode(reader: CborReader, path: FieldPath, naming: FieldNaming): Either[DecodingError, A] =
-        reader.readMapHeader(path).flatMap { count =>
-          val n                          = labels.length
-          val wireNames: Array[String]   =
-            if naming == FieldNaming.identity
-            then labels
-            else labels.map(naming.encode)
-          val indexMap: Map[String, Int] =
-            if naming == FieldNaming.identity
-            then defaultIndex
-            else wireNames.zipWithIndex.toMap
-          val slots                      = new Array[Any](n)
-          val filled                     = new Array[Boolean](n)
-          val seenKeys                   = mutable.HashSet.empty[String]
-          var remaining                  = count
-          var error                      = Option.empty[DecodingError]
-          var done                       = false
-          while !done && error.isEmpty do
-            if count < 0 then
-              if reader.isBreak then
-                reader.consumeBreak(path) match
-                  case Left(err) => error = Some(err)
-                  case Right(_)  => done = true
-            else if remaining <= 0 then done = true
-            if !done && error.isEmpty then
-              reader.readMapKey(path) match
-                case Left(err)  => error = Some(err)
-                case Right(key) =>
-                  if !seenKeys.add(key) then error = Some(DecodingError.DuplicateKey(path, key))
-                  else
-                    val fieldPath = path.field(key)
-                    indexMap.get(key) match
-                      case Some(idx) =>
-                        decoders(idx).decode(reader, fieldPath, naming) match
-                          case Left(err) => error = Some(err)
-                          case Right(v)  =>
-                            slots(idx) = v
-                            filled(idx) = true
-                      case None      =>
-                        reader.skipValue(fieldPath) match
-                          case Left(err) => error = Some(err)
-                          case Right(_)  => ()
-                  if count >= 0
-                  then remaining -= 1
-          error match
-            case Some(err) => Left(err)
-            case None      =>
-              var i       = 0
-              var missing = Option.empty[DecodingError]
-              while i < n && missing.isEmpty do
-                if !filled(i) then
-                  if i < defaults.length && defaults(i).isDefined then slots(i) = defaults(i).get()
-                  else
-                    decoders(i).missingValue match
-                      case Some(mv) => slots(i) = mv
-                      case None     => missing = Some(DecodingError.MissingField(path.field(wireNames(i)), wireNames(i), decoders(i).typeName))
-                i += 1
-              missing match
-                case Some(err) => Left(err)
-                case None      => Right(fromProduct(new ArrayProduct(slots)))
-        }
+        reader.readMapHeader(path) match
+          case Left(err)    => Left(err)
+          case Right(count) => readFields(reader, path, naming, wire.of(naming), count)
+
+      private def readFields(reader: CborReader, path: FieldPath, naming: FieldNaming, names: WireNames.Names, count: Int): Either[DecodingError, A] =
+        val n                    = labels.length
+        val slots                = new Array[Any](n)
+        val filled               = new Array[Boolean](n)
+        val unknown              = SeenKeys()
+        var position             = 0
+        var remaining            = count
+        var error: DecodingError = null
+        while error == null && (if count < 0 then !reader.isBreak else remaining > 0) do
+          val found = knownKey(reader, names, position)
+          if found >= 0 then
+            if filled(found) then error = DecodingError.DuplicateKey(path, names.wire(found))
+            else
+              decoders(found).decode(reader, FieldPath.Root, naming) match
+                case Right(value) =>
+                  slots(found) = value
+                  filled(found) = true
+                case Left(err)    => error = err.within(path.field(names.wire(found)))
+          else
+            reader.readMapKey(path) match
+              case Left(err)  => error = err
+              case Right(key) =>
+                names.index.get(key) match
+                  case Some(idx) =>
+                    if filled(idx) then error = DecodingError.DuplicateKey(path, key)
+                    else
+                      decoders(idx).decode(reader, FieldPath.Root, naming) match
+                        case Right(value) =>
+                          slots(idx) = value
+                          filled(idx) = true
+                        case Left(err)    => error = err.within(path.field(key))
+                  case None      =>
+                    if !unknown.add(key) then error = DecodingError.DuplicateKey(path, key)
+                    else
+                      reader.skipValue(FieldPath.Root) match
+                        case Left(err) => error = err.within(path.field(key))
+                        case Right(_)  => ()
+          end if
+          position += 1
+          remaining -= 1
+        end while
+        if error == null && count < 0 then
+          reader.consumeBreak(path) match
+            case Left(err) => error = err
+            case Right(_)  => ()
+        var i                    = 0
+        while i < n && error == null do
+          if !filled(i) then
+            if i < defaults.length && defaults(i).isDefined then slots(i) = defaults(i).get()
+            else
+              decoders(i).missingValue match
+                case Some(value) => slots(i) = value
+                case None        => error = DecodingError.MissingField(path.field(names.wire(i)), names.wire(i), decoders(i).typeName)
+          i += 1
+        if error == null
+        then Right(fromProduct(new ArrayProduct(slots)))
+        else Left(error)
+      end readFields
+
+      private def knownKey(reader: CborReader, names: WireNames.Names, position: Int): Int =
+        val keys = names.keys
+        if !names.distinct then -1
+        else
+          val expected = if position < order.length then order(position) else -1
+          if expected >= 0 && reader.skipKey(keys(expected)) then expected
+          else
+            var i = 0
+            while i < keys.length && !reader.skipKey(keys(i)) do i += 1
+            if i == keys.length then -1
+            else
+              if position < order.length
+              then order(position) = i
+              i
+      end knownKey
   end productDecoder
 
   def sumDecoder[A](
@@ -470,8 +492,8 @@ object SurrealDecoder:
                           case Left(err) => error = Some(err)
                           case Right(_)  => ()
                       else
-                        reader.skipValue(path.field(key)) match
-                          case Left(err) => error = Some(err)
+                        reader.skipValue(FieldPath.Root) match
+                          case Left(err) => error = Some(err.within(path.field(key)))
                           case Right(_)  => ()
                       if count >= 0
                       then remaining -= 1
@@ -550,8 +572,8 @@ object SurrealDecoder:
                           case _                       =>
                             idFound = Some(RecordId.withTableNaming[A](tbl, rk, naming))
                   else
-                    reader.skipValue(path.field(key)) match
-                      case Left(err) => error = Some(err)
+                    reader.skipValue(FieldPath.Root) match
+                      case Left(err) => error = Some(err.within(path.field(key)))
                       case Right(_)  => ()
                   if count >= 0
                   then remaining -= 1
@@ -613,8 +635,8 @@ object SurrealDecoder:
                       case Left(err) => error = Some(err)
                       case Right(id) => outFound = Some(id)
                   else
-                    reader.skipValue(path.field(key)) match
-                      case Left(err) => error = Some(err)
+                    reader.skipValue(FieldPath.Root) match
+                      case Left(err) => error = Some(err.within(path.field(key)))
                       case Right(_)  => ()
                   if count >= 0
                   then remaining -= 1
@@ -713,36 +735,46 @@ object SurrealDecoder:
         else if reader.isNoneTag then reader.consumeNullOrNone(path).map(_ => Nullable.None)
         else dec.decode(reader, path, naming).map(Nullable.Value(_))
 
+  private def readElements[A, C](
+      reader: CborReader,
+      path: FieldPath,
+      naming: FieldNaming,
+      count: Int,
+      builder: mutable.Builder[A, C],
+  )(using dec: SurrealDecoder[A]): Either[DecodingError, C] =
+    var index                = 0
+    var error: DecodingError = null
+    while error == null && (if count < 0 then !reader.isBreak else index < count) do
+      dec.decode(reader, FieldPath.Root, naming) match
+        case Right(value) => builder += value
+        case Left(err)    => error = err.within(path.index(index))
+      index += 1
+    if error == null && count < 0 then
+      reader.consumeBreak(path) match
+        case Left(err) => error = err
+        case Right(_)  => ()
+    if error == null
+    then Right(builder.result())
+    else Left(error)
+  end readElements
+
   given vector: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Vector[A]] =
     new SurrealDecoder[Vector[A]]:
       val typeName: String = s"Vector[${dec.typeName}]"
 
       def decode(reader: CborReader, path: FieldPath, naming: FieldNaming): Either[DecodingError, Vector[A]] =
         reader.readArrayHeader(path).flatMap { count =>
-          val bld       = Vector.newBuilder[A]
-          var idx       = 0
-          var remaining = count
-          var error     = Option.empty[DecodingError]
-          var done      = false
-          while !done && error.isEmpty do
-            if count < 0 then
-              if reader.isBreak then
-                reader.consumeBreak(path) match
-                  case Left(err) => error = Some(err)
-                  case Right(_)  => done = true
-            else if remaining <= 0 then done = true
-            if !done && error.isEmpty then
-              dec.decode(reader, path.index(idx), naming) match
-                case Left(err) => error = Some(err)
-                case Right(v)  => bld += v
-              idx += 1
-              if count >= 0
-              then remaining -= 1
-          error.toLeft(bld.result())
+          readElements(reader, path, naming, count, Vector.newBuilder[A])
         }
 
   given list: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[List[A]] =
-    vector[A].map(_.toList)
+    new SurrealDecoder[List[A]]:
+      val typeName: String = s"Vector[${dec.typeName}]"
+
+      def decode(reader: CborReader, path: FieldPath, naming: FieldNaming): Either[DecodingError, List[A]] =
+        reader.readArrayHeader(path).flatMap { count =>
+          readElements(reader, path, naming, count, List.newBuilder[A])
+        }
 
   given set: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Set[A]] =
     new SurrealDecoder[Set[A]]:
@@ -750,26 +782,7 @@ object SurrealDecoder:
 
       def decode(reader: CborReader, path: FieldPath, naming: FieldNaming): Either[DecodingError, Set[A]] =
         reader.readSetHeader(path).flatMap { count =>
-          val bld       = Set.newBuilder[A]
-          var idx       = 0
-          var remaining = count
-          var error     = Option.empty[DecodingError]
-          var done      = false
-          while !done && error.isEmpty do
-            if count < 0 then
-              if reader.isBreak then
-                reader.consumeBreak(path) match
-                  case Left(err) => error = Some(err)
-                  case Right(_)  => done = true
-            else if remaining <= 0 then done = true
-            if !done && error.isEmpty then
-              dec.decode(reader, path.index(idx), naming) match
-                case Left(err) => error = Some(err)
-                case Right(v)  => bld += v
-              idx += 1
-              if count >= 0
-              then remaining -= 1
-          error.toLeft(bld.result())
+          readElements(reader, path, naming, count, Set.newBuilder[A])
         }
 
   given stringMap: [A] => (dec: SurrealDecoder[A]) => SurrealDecoder[Map[String, A]] =

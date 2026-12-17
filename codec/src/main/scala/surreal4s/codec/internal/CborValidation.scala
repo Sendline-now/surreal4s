@@ -145,29 +145,35 @@ object CborValidation:
   end halfToFloat
 
   def floatToHalfExact(f: Float): Option[Int] =
+    val bits = halfBits(f)
+    if bits < 0
+    then None
+    else Some(bits)
+
+  private[codec] def halfBits(f: Float): Int =
     if java.lang.Float.isNaN(f)
-    then Some(0x7e00)
+    then 0x7e00
     else
       val bits = java.lang.Float.floatToRawIntBits(f)
       val sign = (bits >>> 31) & 1
       val exp  = ((bits >>> 23) & 0xff) - 127
       val mant = bits & 0x7fffff
       if exp == 128
-      then Some((sign << 15) | 0x7c00)
+      then (sign << 15) | 0x7c00
       else if exp == -127 && mant == 0
-      then Some(sign << 15)
+      then sign << 15
       else if exp >= -14 && exp <= 15 then
         if (mant & 0x1fff) != 0
-        then None
-        else Some((sign << 15) | ((exp + 15) << 10) | (mant >>> 13))
+        then -1
+        else (sign << 15) | ((exp + 15) << 10) | (mant >>> 13)
       else if exp >= -24 && exp < -14 then
         val fullMant = mant | 0x800000
         val shift    = -14 - exp + 13
         if (fullMant & ((1 << shift) - 1)) != 0
-        then None
-        else Some((sign << 15) | (fullMant >>> shift))
-      else None
-  end floatToHalfExact
+        then -1
+        else (sign << 15) | (fullMant >>> shift)
+      else -1
+  end halfBits
 
   def doubleToFloatExact(d: Double): Option[Float] =
     if java.lang.Double.isNaN(d)

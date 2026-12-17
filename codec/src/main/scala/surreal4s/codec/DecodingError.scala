@@ -18,6 +18,7 @@ object FieldPath:
     def index(idx: Int): FieldPath     = self :+ PathSegment.Index(idx)
     def segments: Vector[PathSegment]  = self
     def isEmpty: Boolean               = self.isEmpty
+    private[codec] def ++(inner: FieldPath): FieldPath = self.concat(inner)
     def render: String                 =
       val sb = new StringBuilder("$")
       self.foreach {
@@ -43,6 +44,20 @@ enum DecodingError:
   case ValidationFailed(path: FieldPath, detail: String)
 
   def path: FieldPath
+
+  private[codec] def within(parent: FieldPath): DecodingError =
+    val full: FieldPath = parent ++ path
+    this match
+      case e: NumericOverflow  => e.copy(path = full)
+      case e: UnknownTag       => e.copy(path = full)
+      case e: TypeMismatch     => e.copy(path = full)
+      case e: MissingField     => e.copy(path = full)
+      case e: InvalidRecordId  => e.copy(path = full)
+      case e: TableMismatch    => e.copy(path = full)
+      case e: DuplicateKey     => e.copy(path = full)
+      case e: MalformedCbor    => e.copy(path = full)
+      case e: ValidationFailed => e.copy(path = full)
+  end within
 
   def message: String =
     this match
