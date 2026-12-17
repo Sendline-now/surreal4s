@@ -310,9 +310,17 @@ in **[CHANGELOG.md](CHANGELOG.md)**. What is deliberately left out is in **[ROAD
 
 ## Benchmarks
 
-The JMH codec harness in [benchmarks/](benchmarks/src/main/scala/surreal4s/benchmarks/CborCodecBenchmark.scala) compares
-`surreal4s-codec`'s direct `cbor.2` encoder and decoder against `borer-core` on single records and 500-record batches.
-See [BENCHMARKS.md](BENCHMARKS.md) for what it measures and how to run it on your hardware.
+On cats-effect, with SurrealDB on the same machine:
+
+| Operation | `surreal4s` | Official Java SDK |
+| --- | ---: | ---: |
+| Read 1,000 records | **9.7 ms** | 63.5 ms |
+| Follow 20 graph edges | **0.68 ms** | 1.80 ms |
+| Insert 100 records | **3.6 ms** | 12.0 ms |
+| Read one record by id | **0.32 ms** | 0.36 ms |
+
+The other operations, the runtimes, the codec next to `borer` and how it was measured are in
+[BENCHMARKS.md](BENCHMARKS.md).
 
 ## Design notes
 

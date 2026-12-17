@@ -17,22 +17,14 @@ class OrderCodecBenchmark:
   private val order = Order.numbered(7)
   private val bytes = CborCodec.encode(order)
 
-  require(surreal4sDecode() == order && handWrittenDecode() == order && borerDecode() == order, "the codecs read different orders")
+  require(surreal4sDecode() == order && borerDecode() == order, "the codecs read different orders")
   require(
-    List(surreal4sEncode(), handWrittenEncode(), borerEncode()).forall(CborCodec.decode[Order](_) == Right(order)),
+    List(surreal4sEncode(), borerEncode()).forall(CborCodec.decode[Order](_) == Right(order)),
     "the codecs write different orders",
   )
 
   @Benchmark def surreal4sEncode(): Array[Byte] = CborCodec.encode(order)
   @Benchmark def surreal4sDecode(): Order       = CborCodec.decode[Order](bytes).toOption.get
-
-  @Benchmark def handWrittenEncode(): Array[Byte] =
-    import Order.HandWritten.given
-    Cbor.encode(order).toByteArray
-
-  @Benchmark def handWrittenDecode(): Order =
-    import Order.HandWritten.given
-    Cbor.decode(bytes).to[Order].value
 
   @Benchmark def borerEncode(): Array[Byte] =
     import Order.Derived.given

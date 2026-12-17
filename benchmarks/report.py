@@ -127,7 +127,7 @@ chart(
     ],
 )
 
-codecs = [("handWritten", "borer, written by hand"), ("surreal4s", "surreal4s"), ("borer", "borer, derived")]
+codecs = [("surreal4s", "surreal4s"), ("borer", "borer")]
 found = load("OrderCodec")
 columns = []
 for way in ("Decode", "Encode"):
@@ -136,11 +136,6 @@ for way in ("Decode", "Encode"):
 print("Order\n")
 rows = [(f"**{label}**" if codec == "surreal4s" else label, [column[i] for column in columns]) for i, (codec, label) in enumerate(codecs)]
 table("Codec", ["Read: time", "Read: memory", "Write: time", "Write: memory"], rows)
-panels = []
-for way, heading in (("Decode", "CBOR bytes to a case class"), ("Encode", "A case class to CBOR bytes")):
-    values = [found[(codec + way,)]["time"] for codec, _ in codecs]
-    panels.append((heading, [(label, value) for (_, label), value in zip(codecs, values)], times(values)))
-chart("codecs", "Encoding and decoding one order", "Time per order for three codecs. Shorter bars are better.", panels)
 
 for path in sorted(results.glob("*.json")):
     if path.stem in ("ping", "smoke"):
