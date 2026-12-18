@@ -5,6 +5,16 @@
 Notable changes per release. Binary compatibility rules and upgrade notes are in
 [COMPATIBILITY.md](COMPATIBILITY.md); what is deliberately left out is in [ROADMAP.md](ROADMAP.md).
 
+## 0.2.1
+
+Binary compatible with 0.2.0. The wire format, the API and the errors are the same.
+
+### Changed
+
+- The CBOR codec reads a record 2.6 times as fast as 0.2.0, with a third of the memory, and writes it 1.7 times as
+  fast. A case class decoder compares field names as bytes, learns the order the server sends them in, builds a
+  path only for an error and reads integers and floats directly. Lists are built as lists.
+
 ## 0.2.0
 
 The runtime packages have new names. Nothing else changed since 0.1.0; the module names are the same.

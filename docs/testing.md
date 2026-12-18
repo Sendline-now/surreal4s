@@ -6,7 +6,7 @@ Unit testing application code without a running SurrealDB server using `surreal4
 behind `FaultProxy`, and running the live integration suite against SurrealDB 4.0.2.
 
 ```scala
-libraryDependencies += "now.sendline" %% "surreal4s-testkit" % "0.2.0" % Test
+libraryDependencies += "now.sendline" %% "surreal4s-testkit" % "0.2.1" % Test
 ```
 
 ```scala

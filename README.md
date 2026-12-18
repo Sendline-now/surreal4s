@@ -61,8 +61,8 @@ Add a runtime module. This example uses `cats-effect`:
 
 ```scala
 libraryDependencies ++= Seq(
-  "now.sendline" %% "surreal4s-cats"    % "0.2.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
-  "now.sendline" %% "surreal4s-testkit" % "0.2.0" % Test, // optional: ScriptedTransport and FaultProxy
+  "now.sendline" %% "surreal4s-cats"    % "0.2.1", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
+  "now.sendline" %% "surreal4s-testkit" % "0.2.1" % Test, // optional: ScriptedTransport and FaultProxy
 )
 ```
 
@@ -259,7 +259,7 @@ shown across this README and the guides. Other documents: [CHANGELOG.md](CHANGEL
 Published for `Scala 3.9 LTS` under `now.sendline`:
 
 ```scala
-"now.sendline" %% "surreal4s-<module>" % "0.2.0"
+"now.sendline" %% "surreal4s-<module>" % "0.2.1"
 ```
 
 | | Module | External runtime deps | Notes |
