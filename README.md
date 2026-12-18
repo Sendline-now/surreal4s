@@ -314,10 +314,10 @@ On cats-effect, with SurrealDB on the same machine:
 
 | Operation | `surreal4s` | Official Java SDK |
 | --- | ---: | ---: |
-| Read 1,000 records | **9.7 ms** | 63.5 ms |
-| Follow 20 graph edges | **0.68 ms** | 1.80 ms |
-| Insert 100 records | **3.6 ms** | 12.0 ms |
-| Read one record by id | **0.32 ms** | 0.36 ms |
+| Read 1,000 records | **8.4 ms** | 65.6 ms |
+| Follow 20 graph edges | **0.77 ms** | 2.04 ms |
+| Insert 100 records | **4.2 ms** | 13.2 ms |
+| Read one record by id | **0.26 ms** | 0.32 ms |
 
 The other operations, the runtimes, the codec next to `borer` and how it was measured are in
 [BENCHMARKS.md](BENCHMARKS.md).
