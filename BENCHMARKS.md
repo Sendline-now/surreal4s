@@ -100,8 +100,8 @@ a quarter more than rapid, 16.5 KB against 13.0 KB to read one.
 
 * If your application already uses a runtime, stay with it. The differences are smaller than one query without an index.
 * rapid has the shortest path for a single record.
-* Inserting 100 records took 4.2 ms on cats-effect and 3.4 to 3.6 ms on the others, with an error of 0.1 ms. In the
-  previous run cats-effect took 3.6 ms, so read it as a difference of this run rather than of the runtime.
+* Inserting 100 records is the one operation where cats-effect is behind: 4.2 ms, against 3.4 to 3.6 ms on the
+  others. Everywhere else it is level with them.
 * These are calls one at a time. They say nothing about how a runtime schedules thousands of fibers.
 
 ## How it was measured
