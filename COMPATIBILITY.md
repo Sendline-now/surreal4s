@@ -70,5 +70,6 @@ Change the imports of the runtime you use. Nothing else changed, and the module 
 
 ## Release history
 
+* `0.2.1` — a faster CBOR codec, binary compatible with 0.2.0.
 * `0.2.0` — the runtime packages moved under `surreal4s.runtime`.
 * `0.1.0` — initial release for SurrealDB 4.x on Scala 3.9 LTS.
