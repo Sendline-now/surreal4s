@@ -3,18 +3,18 @@
 <desc>Time for surreal4s and the official Java SDK. Shorter bars are better.</desc>
 <text x="0" y="26" font-size="15" font-weight="600" fill="#f1f3f5">Time to read 1,000 records</text>
 <text x="164" y="54" text-anchor="end" font-size="15" font-weight="600" fill="#f1f3f5">surreal4s</text>
-<path d="M176 40h31.3a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H176z" fill="#f27fa5"/>
-<text x="219.3" y="54" font-size="15" font-weight="600" fill="#f1f3f5">9.67 ms</text>
+<path d="M176 40h25.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H176z" fill="#f27fa5"/>
+<text x="213.8" y="54" font-size="15" font-weight="600" fill="#f1f3f5">8.43 ms</text>
 <text x="164" y="84" text-anchor="end" font-size="15" fill="#f1f3f5">Official Java SDK</text>
 <path d="M176 70h228.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H176z" fill="#667382"/>
-<text x="416.0" y="84" font-size="15" fill="#f1f3f5">63.5 ms</text>
+<text x="416.0" y="84" font-size="15" fill="#f1f3f5">65.6 ms</text>
 <path d="M176 36V92" stroke="#3f4a57"/>
 <text x="0" y="134" font-size="15" font-weight="600" fill="#f1f3f5">Time to follow 20 graph edges</text>
 <text x="164" y="162" text-anchor="end" font-size="15" font-weight="600" fill="#f1f3f5">surreal4s</text>
-<path d="M176 148h83.2a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H176z" fill="#f27fa5"/>
-<text x="271.2" y="162" font-size="15" font-weight="600" fill="#f1f3f5">0.68 ms</text>
+<path d="M176 148h83.6a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H176z" fill="#f27fa5"/>
+<text x="271.6" y="162" font-size="15" font-weight="600" fill="#f1f3f5">0.77 ms</text>
 <text x="164" y="192" text-anchor="end" font-size="15" fill="#f1f3f5">Official Java SDK</text>
 <path d="M176 178h228.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H176z" fill="#667382"/>
-<text x="416.0" y="192" font-size="15" fill="#f1f3f5">1.80 ms</text>
+<text x="416.0" y="192" font-size="15" fill="#f1f3f5">2.04 ms</text>
 <path d="M176 144V200" stroke="#3f4a57"/>
 </svg>
