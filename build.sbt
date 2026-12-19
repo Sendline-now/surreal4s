@@ -1,7 +1,7 @@
 import Dependencies.Versions
 import com.typesafe.tools.mima.plugin.MimaKeys.mimaPreviousArtifacts
 
-lazy val binaryCompatibleWith = Set("0.2.0")
+lazy val binaryCompatibleWith = Set("0.2.0", "0.2.1")
 
 lazy val sourceLevel = settingKey[String]("Scala source level")
 
@@ -18,7 +18,7 @@ lazy val commonSettings = Seq(
   organizationHomepage     := Some(uri("https://oss.sendline.now/")),
   homepage                 := Some(uri("https://oss.sendline.now/surreal4s/")),
   description              := "Pure-JVM Scala 3 client for SurrealDB 4.x with compiler-checked graph queries",
-  version                  := "0.2.1",
+  version                  := "0.2.2",
   versionScheme            := Some("semver-spec"),
   scalaVersion             := Versions.scala3,
   sourceLevel              := "3.9",

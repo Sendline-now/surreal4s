@@ -18,8 +18,8 @@ Pick one runtime module:
 
 ```scala
 libraryDependencies ++= Seq(
-  "now.sendline" %% "surreal4s-cats"    % "0.2.1", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
-  "now.sendline" %% "surreal4s-testkit" % "0.2.1" % Test, // optional: ScriptedTransport, FaultProxy
+  "now.sendline" %% "surreal4s-cats"    % "0.2.2", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
+  "now.sendline" %% "surreal4s-testkit" % "0.2.2" % Test, // optional: ScriptedTransport, FaultProxy
 )
 ```
 
