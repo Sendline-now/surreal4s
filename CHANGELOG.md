@@ -5,6 +5,14 @@
 Notable changes per release. Binary compatibility rules and upgrade notes are in
 [COMPATIBILITY.md](COMPATIBILITY.md); what is deliberately left out is in [ROADMAP.md](ROADMAP.md).
 
+## 0.2.2
+
+Binary compatible with 0.2.0 and 0.2.1. The wire format, the API and the errors are the same.
+
+### Dependencies
+
+- ZIO 2.1.28. The build uses sbt 2.1.3.
+
 ## 0.2.1
 
 Binary compatible with 0.2.0. The wire format, the API and the errors are the same.

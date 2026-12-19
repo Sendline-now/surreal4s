@@ -10,7 +10,7 @@ object Dependencies {
     val catsEffectTesting = "1.8.0"
     val fs2               = "3.16.0"
 
-    val zio = "2.1.27"
+    val zio = "2.1.28"
 
     val kyo = "1.0.0-RC7"
 
@@ -20,7 +20,7 @@ object Dependencies {
     val surrealSdk = "3.0.0"
 
     val scalatest      = "3.2.20"
-    val snakeYaml      = "2.4"
+    val snakeYaml      = "2.7"
     val testcontainers = "2.0.5"
   }
 
