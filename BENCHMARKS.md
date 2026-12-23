@@ -45,13 +45,13 @@ Memory allocated in the JVM:
 
 | Operation | Official Java SDK | **surreal4s**, cats-effect | **surreal4s**, ZIO |
 | --- | ---: | ---: | ---: |
-| Read one record by id | 18.7 KB | 14.4 KB | 15.4 KB |
-| Read 100 records | 1.82 MB | 1.05 MB | 1.05 MB |
-| Read 1,000 records | 18.2 MB | 10.1 MB | 10.1 MB |
-| Follow 20 graph edges | 374 KB | 174 KB | 175 KB |
-| Insert one record | 34.0 KB | 22.2 KB | 23.1 KB |
-| Insert 100 records | 3.09 MB | 1.76 MB | 1.76 MB |
-| Update one field | 19.1 KB | 16.0 KB | 16.9 KB |
+| Read one record by id | 19.1 KB | 14.8 KB | 15.8 KB |
+| Read 100 records | 1.91 MB | 1.10 MB | 1.10 MB |
+| Read 1,000 records | 19.1 MB | 10.6 MB | 10.6 MB |
+| Follow 20 graph edges | 383 KB | 178 KB | 179 KB |
+| Insert one record | 34.8 KB | 22.7 KB | 23.7 KB |
+| Insert 100 records | 3.24 MB | 1.85 MB | 1.85 MB |
+| Update one field | 19.5 KB | 16.4 KB | 17.3 KB |
 
 * **The more records a query returns, the larger the difference.** The SDK is a Rust library behind JNI, and reading a
   value from it is a native call. `surreal4s` receives the bytes in the JVM and reads them straight into your class.
@@ -69,8 +69,8 @@ fields and ten items:
 
 | Codec | Read: time | Read: memory | Write: time | Write: memory |
 | --- | ---: | ---: | ---: | ---: |
-| **surreal4s** | 0.95 µs | 4.55 KB | 770 ns | 3.04 KB |
-| borer | 1.78 µs | 6.35 KB | 765 ns | 2.14 KB |
+| **surreal4s** | 0.95 µs | 4.66 KB | 770 ns | 3.11 KB |
+| borer | 1.78 µs | 6.50 KB | 765 ns | 2.19 KB |
 
 [`borer`](https://github.com/sirthias/borer) is a general CBOR library for Scala, measured with its derived codecs. It is
 `derives SurrealCodec` reads the order in about half of `borer`'s time and with less memory, and writes it as fast, with
@@ -96,7 +96,7 @@ as above:
 | Update one field | 0.30 ms | 0.30 ms | 0.26 ms | 0.31 ms |
 
 Memory is the same on all four within 1% when many records are read or written. On a single record Kyo allocates up to
-a quarter more than rapid, 16.5 KB against 13.0 KB to read one.
+a quarter more than rapid, 16.9 KB against 13.3 KB to read one.
 
 * If your application already uses a runtime, stay with it. The differences are smaller than one query without an index.
 * rapid has the shortest path for a single record.
@@ -114,6 +114,8 @@ Measured with [JMH](https://github.com/openjdk/jmh) on December 18, 2026, on sur
   iterations each, after a warmup.
 * JMH's 99.9% error is under 8% of the score for the clients, and 2% in the median. For the codecs it is under 4%.
   Read smaller differences as none.
+* The memory is what the client allocates in the JVM, in decimal units: 1 KB is 1,000 bytes.
+* The memory is what the client allocates in the JVM. Memory is in decimal units: 1 KB is 1,000 bytes.
 * Each benchmark first checks that both clients read back the same orders and follow the same edges.
 * SurrealDB and the JVM run in two containers that share a loopback interface, on separate CPU sets. The database is in
   memory.
