@@ -5,6 +5,12 @@
 Notable changes per release. Binary compatibility rules and upgrade notes are in
 [COMPATIBILITY.md](COMPATIBILITY.md); what is deliberately left out is in [ROADMAP.md](ROADMAP.md).
 
+## Unreleased
+
+### Dependencies
+
+- cats-effect 3.7.2. The build uses sbt 2.1.4.
+
 ## 0.2.2
 
 Binary compatible with 0.2.0 and 0.2.1. The wire format, the API and the errors are the same.
