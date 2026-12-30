@@ -6,7 +6,7 @@ import kyo.*
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 
-import surreal4s.Streamable
+import surreal4s.{LiveEvent, Streamable}
 import surreal4s.testkit.RuntimeLaws
 
 import KyoInstances.given
@@ -20,13 +20,13 @@ final class KyoRuntimeSpec extends AnyWordSpec, Matchers:
   private val collectStream: [A] => (KStream[A], Streamable[KStream, A]) => Vector[A] =
     [A] =>
       (s: KStream[A], ev: Streamable[KStream, A]) =>
-        given Tag[Emit[Chunk[A]]] = ev.asInstanceOf[KyoBridgeInstance.KyoStreamable[A]].emitTag
-        runKio(s.run.map(_.toVector))
+        given Streamable[KStream, A] = ev
+        runKio(kyoBridge.foldChunks(s, 1, Vector.empty[A])((done, chunk) => done ++ chunk))
 
-  private val takeStream: [A] => (KStream[A], Int, Streamable[KStream, A]) => Vector[A] =
+  private def takeStreamOf[E](using tag: Tag[Emit[Chunk[E]]]): [A] => (KStream[A], Int, Streamable[KStream, A]) => Vector[A] =
     [A] =>
-      (s: KStream[A], n: Int, ev: Streamable[KStream, A]) =>
-        given Tag[Emit[Chunk[A]]] = ev.asInstanceOf[KyoBridgeInstance.KyoStreamable[A]].emitTag
+      (s: KStream[A], n: Int, _: Streamable[KStream, A]) =>
+        given Tag[Emit[Chunk[A]]] = tag.asInstanceOf[Tag[Emit[Chunk[A]]]]
         runKio(s.take(n).run.map(_.toVector))
 
   "surreal4s-kyo runtime" should {
@@ -79,7 +79,7 @@ final class KyoRuntimeSpec extends AnyWordSpec, Matchers:
     }
 
     "send query_cancel on early provisionalStream termination" in {
-      RuntimeLaws.verifyProvisionalStreamEarlyCancel[KIO, KStream](takeStream)
+      RuntimeLaws.verifyProvisionalStreamEarlyCancel[KIO, KStream](takeStreamOf[RuntimeLaws.Rider])
     }
 
     "deliver buffered live notifications and terminate cleanly on KILLED" in {
@@ -95,6 +95,6 @@ final class KyoRuntimeSpec extends AnyWordSpec, Matchers:
     }
 
     "send kill RPC on early live stream termination" in {
-      RuntimeLaws.verifyLiveEarlyStopSendsKill[KIO, KStream](takeStream)
+      RuntimeLaws.verifyLiveEarlyStopSendsKill[KIO, KStream](takeStreamOf[LiveEvent[RuntimeLaws.Machine]])
     }
   }

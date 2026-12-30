@@ -1,3 +1,5 @@
 package surreal4s.runtime.kyo
 
-object KyoInstances extends KyoEffectInstance, KyoBridgeInstance
+trait KyoInstances extends bridge4s.KyoInstances
+
+object KyoInstances extends KyoInstances

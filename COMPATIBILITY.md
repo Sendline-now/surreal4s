@@ -8,6 +8,7 @@ What the artifacts promise, which Scala, Java and SurrealDB versions are support
 * [Scala versions](#scala-versions)
 * [Java versions](#java-versions)
 * [SurrealDB versions](#surrealdb-versions)
+* [Upgrading from 0.2.x to 1.0.0](#upgrading-from-02x-to-100)
 * [Upgrading from 0.1.0 to 0.2.0](#upgrading-from-010-to-020)
 * [Release history](#release-history)
 
@@ -15,11 +16,7 @@ What the artifacts promise, which Scala, Java and SurrealDB versions are support
 
 * `versionScheme := "semver-spec"` describes the contract of published artifacts.
 * Binary compatibility is checked by [MiMa](https://github.com/lightbend/mima) on every CI build
-  (`mimaReportBinaryIssues`). `0.2.0` is the first baseline.
-* While the library is on `0.x`, minor releases (`0.1` → `0.2`) may break binary or source compatibility; every break
-  will be listed here with a migration section before tagging. From `1.0.0` onward, breaks wait for a major release.
-* Methods added to `Effect` or `StreamBridge` inside a compatible series carry default implementations so a custom
-  runtime keeps compiling and linking; the next breaking release may make them abstract.
+  (`mimaReportBinaryIssues`). `1.0.0` is the baseline. A break waits for the next major release.
 * Deprecations get at least one minor release before removal.
 * **`surreal4s-kyo` sits outside the binary-compatibility promise** while `kyo` itself is on a release candidate
   (`1.0.0-RC7`).
@@ -57,6 +54,14 @@ What the artifacts promise, which Scala, Java and SurrealDB versions are support
   from a table that has never been defined or written to. `surreal4s` surfaces those responses as
   `SurrealError.NotFound` rather than masking them.
 
+## Upgrading from 0.2.x to 1.0.0
+
+Recompile. Code that calls the client needs no edit, and the imports of the instances are the same.
+
+* `surreal4s.Effect` is now `bridge4s.AsyncEffect`, from the new dependency [bridge4s](https://github.com/Sendline-now/bridge4s). `fromFuture` is
+  `fromCompletableFuture`, and an instance of your own has more members to implement.
+* `StreamBridge.fromVector` is gone. Use `unfoldChunks`.
+
 ## Upgrading from 0.1.0 to 0.2.0
 
 Change the imports of the runtime you use. Nothing else changed, and the module names are the same.
@@ -70,6 +75,7 @@ Change the imports of the runtime you use. Nothing else changed, and the module 
 
 ## Release history
 
+* `1.0.0` — the first stable release; the runtimes come from bridge4s.
 * `0.2.1` — a faster CBOR codec, binary compatible with 0.2.0.
 * `0.2.0` — the runtime packages moved under `surreal4s.runtime`.
 * `0.1.0` — initial release for SurrealDB 4.x on Scala 3.9 LTS.

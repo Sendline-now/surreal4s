@@ -92,7 +92,7 @@ object SurrealClient:
     observer match
       case None      =>
         F.map(
-          F.fromFuture(WebSocketTransport.connect(settings, authFetcher, _ => ()))
+          F.fromCompletableFuture(WebSocketTransport.connect(settings, authFetcher, _ => ()))
         )(transport => new SurrealClientImpl[F, S](transport, Observer.noop[F], () => F.unit))
       case Some(obs) =>
         val queue            = new ConcurrentLinkedQueue[ObserverEvent]()
@@ -108,7 +108,7 @@ object SurrealClient:
               size.decrementAndGet(): Unit
               F.flatMap(F.handleErrorWith(obs.onEvent(next))(_ => F.unit))(_ => drain())
           }
-        F.flatMap(F.fromFuture(WebSocketTransport.connect(settings, authFetcher, sink))) { transport =>
+        F.flatMap(F.fromCompletableFuture(WebSocketTransport.connect(settings, authFetcher, sink))) { transport =>
           F.map(drain())(_ => new SurrealClientImpl[F, S](transport, obs, drain))
         }
 
@@ -120,7 +120,7 @@ object SurrealClient:
   )(using F: Effect[F], S: StreamBridge[F, S]): F[SurrealClient[F, S]] =
     val obs = observer.getOrElse(Observer.noop[F])
     F.map(
-      F.fromFuture(WebSocketTransport.connect(settings, authFetcher, transportEventSink))
+      F.fromCompletableFuture(WebSocketTransport.connect(settings, authFetcher, transportEventSink))
     )(transport => new SurrealClientImpl[F, S](transport, obs, () => F.unit))
 
   private[surreal4s] def fromTransport[F[*], S[*]](

@@ -2,14 +2,12 @@
 
 [← back to the README](../README.md) · [all guides](README.md)
 
-`surreal4s-core` depends on no effect library. Each runtime module provides three `given` instances through a single
-import:
+The effects and streams come from [bridge4s](https://github.com/Sendline-now/bridge4s). Each runtime module provides three
+`given` instances through a single import:
 
-* `Effect[F]`: sequencing, error handling, timeouts/sleep, monotonic time, `race`, `CompletableFuture` bridging, and
-  `guaranteeCase`/`bracketCase` with `ExitCase`;
-* `StreamBridge[F, S]`: converts buffered vectors (`fromVector`) and resource-backed chunk pull loops (`unfoldChunks`)
-  into the runtime's stream type `S[A]`;
-* `Streamable[S, A]`: stream element witness (carrying `kyo.Tag[Emit[Chunk[A]]]` on `surreal4s-kyo`).
+* `Effect[F]`, which is `bridge4s.AsyncEffect[F]`;
+* `StreamBridge[F, S]`, which makes and reads the runtime's stream type `S[A]`;
+* `Streamable[S, A]`, which says that `S` can hold an `A`.
 
 | Module | Effect | Stream | Import | Notes |
 | --- | --- | --- | --- | --- |
@@ -123,8 +121,8 @@ All four runtimes pass the same `RuntimeLaws.verifyEffectLaws` contract:
 
 ## A runtime of your own
 
-Implement `Effect[F]`, `StreamBridge[F, S]` and a `Streamable[S, A]` given, then verify your backend against
-`RuntimeLaws` from `surreal4s-testkit`:
+[Write the instances of bridge4s](https://github.com/Sendline-now/bridge4s/blob/main/docs/testing.md#write-an-instance),
+then verify your backend against `RuntimeLaws` from `surreal4s-testkit`:
 
 ```scala
 import surreal4s.testkit.RuntimeLaws

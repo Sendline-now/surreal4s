@@ -92,7 +92,7 @@ private[surreal4s] final class SurrealClientImpl[F[*], S[*]](
   extension [A](fa: F[A]) private def mapTo[B](b: B): F[B] = F.map(fa)(_ => b)
 
   def close: F[Unit] =
-    F.flatMap(F.fromFuture(transport.close()))(_ => drainTransportEvents())
+    F.flatMap(F.fromCompletableFuture(transport.close()))(_ => drainTransportEvents())
 
 private[surreal4s] final class SurrealSessionImpl[F[*], S[*]](
     transport: Transport,
@@ -557,8 +557,8 @@ private[surreal4s] abstract class SurrealConnectionOpsImpl[F[*], S[*]](
           }
         }
 
-      def pull(state: LiveState): F[Option[Vector[Out]]] =
-        F.flatMap(F.fromFuture(state.queue.pullBatch())) { batchOpt =>
+      def pull(state: LiveState): F[Option[IndexedSeq[Out]]] =
+        F.flatMap(F.fromCompletableFuture(state.queue.pullBatch())) { batchOpt =>
           F.flatMap(drainTransportEvents()) { _ =>
             batchOpt match
               case None         => F.pure(None)
@@ -876,7 +876,7 @@ private[surreal4s] abstract class SurrealOpsImpl[F[*], S[*]](
       F.flatMap(F.monotonic) { start =>
         F.flatMap(notifyObserver(ObserverEvent.RequestSent(request.method, request.sessionId, request.txId, unsafeSql))) { _ =>
           F.handleErrorWith(
-            F.flatMap(F.fromFuture(transport.sendRpc(request, timeout))) { slice =>
+            F.flatMap(F.fromCompletableFuture(transport.sendRpc(request, timeout))) { slice =>
               F.flatMap(drainTransportEvents()) { _ =>
                 F.flatMap(F.monotonic) { end =>
                   F.map(notifyObserver(ObserverEvent.RequestSucceeded(request.method, end - start, request.sessionId, request.txId)))(_ => slice)
@@ -1164,7 +1164,7 @@ private[surreal4s] abstract class SurrealOpsImpl[F[*], S[*]](
       F.suspend(runQueryValue[A](renderSql(), options, naming)(using decoder))
 
     def stream(using Streamable[S, A]): S[A] =
-      S.fromVector(all)
+      StreamBridge.fromVector(all)
 
     def provisionalStream(using Streamable[S, A]): S[A] =
       final class StreamState(
@@ -1181,7 +1181,7 @@ private[surreal4s] abstract class SurrealOpsImpl[F[*], S[*]](
           val rendered = renderSql()
           F.flatMap(buildQueryRequest("query_stream", rendered)) { req =>
             F.flatMap(notifyObserver(ObserverEvent.RequestSent(req.method, req.sessionId, req.txId, rendered.unsafe))) { _ =>
-              F.map(F.fromFuture(transport.openQueryStream(req, transport.settings.streamBuffer.capacity)))(h => new StreamState(h))
+              F.map(F.fromCompletableFuture(transport.openQueryStream(req, transport.settings.streamBuffer.capacity)))(h => new StreamState(h))
             }
           }
         }
@@ -1192,10 +1192,10 @@ private[surreal4s] abstract class SurrealOpsImpl[F[*], S[*]](
           then state.handle.cancel()
         }
 
-      def pull(state: StreamState): F[Option[Vector[A]]] =
+      def pull(state: StreamState): F[Option[IndexedSeq[A]]] =
         if state.sawEnd then F.pure(None)
         else
-          F.flatMap(F.fromFuture(state.handle.queue.pullBatch())) {
+          F.flatMap(F.fromCompletableFuture(state.handle.queue.pullBatch())) {
             case None         =>
               if state.sawEnd
               then F.pure(None)
@@ -1204,7 +1204,7 @@ private[surreal4s] abstract class SurrealOpsImpl[F[*], S[*]](
               processFrames(state, frames)
           }
 
-      def processFrames(state: StreamState, frames: Vector[QueryStreamFrame]): F[Option[Vector[A]]] =
+      def processFrames(state: StreamState, frames: Vector[QueryStreamFrame]): F[Option[IndexedSeq[A]]] =
         val out = Vector.newBuilder[A]
         var err = Option.empty[SurrealError]
         val it  = frames.iterator
@@ -1380,7 +1380,7 @@ private[surreal4s] abstract class SurrealOpsImpl[F[*], S[*]](
 
       val recDec = SurrealDecoder.recordDecoder[A](Some(table.name))(using table.codec)
 
-      def pull(state: PageState): F[Option[Vector[Record[A]]]] =
+      def pull(state: PageState): F[Option[IndexedSeq[Record[A]]]] =
         F.suspend {
           val fetchSize = state.remaining.map(r => math.min(pageSize, r)).getOrElse(pageSize)
           if state.exhausted || fetchSize <= 0 then F.pure(None)

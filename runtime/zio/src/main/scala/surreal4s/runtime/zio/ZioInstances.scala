@@ -1,3 +1,5 @@
 package surreal4s.runtime.zio
 
-object ZioInstances extends ZioEffectInstance, ZioBridgeInstance
+trait ZioInstances extends bridge4s.ZioStreamsInstances
+
+object ZioInstances extends ZioInstances

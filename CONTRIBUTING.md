@@ -49,10 +49,9 @@ sbt "cats/testOnly *"
 
 ## Adding a new runtime backend
 
-Provide `given Effect[F]`, `given StreamBridge[F, S]`, `given Streamable[S, A]`, and a
-`SurrealClientResource` lifecycle helper, then call the checks in `RuntimeLaws` from `testkit` in your
-runtime's test suite so it passes the same behavioral guarantees as `cats`, `zio`, `kyo`, and
-`rapid`.
+The effect and the stream come from [bridge4s](https://github.com/Sendline-now/bridge4s), so a new runtime starts there. Here it
+needs an `XInstances` trait that extends the one of bridge4s and a `SurrealClientResource`. Run the checks of `RuntimeLaws`
+from `testkit` in its tests.
 
 ## Code style
 
