@@ -5,11 +5,19 @@
 Notable changes per release. Binary compatibility rules and upgrade notes are in
 [COMPATIBILITY.md](COMPATIBILITY.md); what is deliberately left out is in [ROADMAP.md](ROADMAP.md).
 
-## Unreleased
+## 1.0.0
+
+The first stable release. Breaks now wait for the next major version. Not binary compatible with `0.2.x`: recompile. See
+[Upgrading from 0.2.x to 1.0.0](COMPATIBILITY.md#upgrading-from-02x-to-100).
+
+### Changed
+
+- The effects and streams of all runtimes come from [bridge4s](https://github.com/Sendline-now/bridge4s) `1.0.0`. `surreal4s.Effect` is `bridge4s.AsyncEffect`, and
+  `Streamable` and `StreamBridge` are those of bridge4s.
 
 ### Dependencies
 
-- cats-effect 3.7.2. The build uses sbt 2.1.4.
+- cats-effect 3.7.2, bridge4s 1.0.0. The build uses sbt 2.1.4.
 
 ## 0.2.2
 

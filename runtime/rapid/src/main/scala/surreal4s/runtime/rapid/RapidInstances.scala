@@ -1,3 +1,5 @@
 package surreal4s.runtime.rapid
 
-object RapidInstances extends RapidEffectInstance, RapidBridgeInstance
+trait RapidInstances extends bridge4s.RapidInstances
+
+object RapidInstances extends RapidInstances

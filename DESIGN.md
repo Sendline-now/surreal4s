@@ -389,19 +389,8 @@ Zero dependencies, pure Scala 3, built directly on our RFC 8949 + `cbor.2` binar
 
 ### Runtime abstraction (`Effect[F]` and `StreamBridge[F, S]`)
 
-As in `mongo4s`, `core` defines three minimal traits with zero external dependencies:
-
-- `Effect[F[*]]`: `pure`, `delay`, `map`, `flatMap`, `raiseError`, `handleErrorWith`, `guaranteeCase` (`ExitCase`:
-  `Succeeded`, `Errored`, `Canceled`), `sleep`, `monotonic`, `race`, `fromFuture` (cancelable `CompletableFuture`
-  integration with `cancel(true)` on fiber cancellation), and atomic `bracketCase`.
-- `StreamBridge[F[*], S[*]]`:
-  - `unfoldChunks[R, A](acquire: F[R])(release: (R, ExitCase) => F[Unit])(pull: R => F[Option[Vector[A]]])(using Streamable[S, A]): S[A]`
-  - `fromVector[A](values: F[Vector[A]])(using Streamable[S, A]): S[A]`
-  Because `pull` awaits our bounded async queue via `Effect.fromFuture` and completes as soon as >= 1 item arrives (never
-  waiting to fill a 256-item chunk), live streams deliver immediately on fs2, ZIO Stream, Kyo Stream and rapid Stream —
-  avoiding the Reactive-Streams `fromPublisher` chunk-fill trap completely.
-- `Streamable[S[*], A]`: marker evidence for `cats`/`zio`/`rapid`; carries `kyo.Tag` witnesses at concrete call sites
-  for `kyo` (matching `mongo4s-kyo`).
+`Effect`, `StreamBridge` and `Streamable` are those of [bridge4s](https://github.com/Sendline-now/bridge4s). `pull` waits on our bounded
+queue and completes as soon as one item arrives, so live streams deliver at once on every runtime.
 
 | Runtime module | Effect `F` | Stream `S` | Client factory |
 | --- | --- | --- | --- |

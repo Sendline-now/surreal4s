@@ -1,3 +1,5 @@
 package surreal4s.runtime.cats
 
-object CatsInstances extends CatsEffectInstance, CatsBridgeInstance
+trait CatsInstances extends bridge4s.Fs2Instances
+
+object CatsInstances extends CatsInstances

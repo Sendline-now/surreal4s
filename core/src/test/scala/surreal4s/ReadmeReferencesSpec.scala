@@ -16,8 +16,8 @@ object ReadmeReferencesSpec:
     "Edge"                  -> "core/src/main/scala/surreal4s/Graph.scala",
     "EdgeArrow"             -> "core/src/main/scala/surreal4s/Graph.scala",
     "EdgeMatches"           -> "core/src/main/scala/surreal4s/Graph.scala",
-    "Effect"                -> "core/src/main/scala/surreal4s/Effect.scala",
-    "ExitCase"              -> "core/src/main/scala/surreal4s/Effect.scala",
+    "Effect"                -> "core/src/main/scala/surreal4s/runtime.scala",
+    "ExitCase"              -> "core/src/main/scala/surreal4s/runtime.scala",
     "F16"                   -> "codec/src/main/scala/surreal4s/SurrealTypes.scala",
     "FaultProxy"            -> "testkit/src/main/scala/surreal4s/testkit/FaultProxy.scala",
     "Field"                 -> "core/src/main/scala/surreal4s/Field.scala",
@@ -55,9 +55,9 @@ object ReadmeReferencesSpec:
     "ScriptedTransport"     -> "testkit/src/main/scala/surreal4s/testkit/ScriptedTransport.scala",
     "ServerVersion"         -> "core/src/main/scala/surreal4s/ClientSettings.scala",
     "Sql"                   -> "core/src/main/scala/surreal4s/sql/Sql.scala",
-    "StreamBridge"          -> "core/src/main/scala/surreal4s/StreamBridge.scala",
+    "StreamBridge"          -> "core/src/main/scala/surreal4s/runtime.scala",
     "StreamBufferOptions"   -> "core/src/main/scala/surreal4s/ClientSettings.scala",
-    "Streamable"            -> "core/src/main/scala/surreal4s/StreamBridge.scala",
+    "Streamable"            -> "core/src/main/scala/surreal4s/runtime.scala",
     "SurrealBigDecimal"     -> "codec/src/main/scala/surreal4s/SurrealTypes.scala",
     "SurrealClient"         -> "core/src/main/scala/surreal4s/SurrealClient.scala",
     "SurrealClientResource" -> "runtime/zio/src/main/scala/surreal4s/runtime/zio/SurrealClientResource.scala",
@@ -87,6 +87,12 @@ object ReadmeReferencesSpec:
     "Update"                -> "core/src/main/scala/surreal4s/Update.scala",
   )
 
+  /** Members that come from bridge4s, which has no source here. */
+  val inherited: Map[String, Set[String]] = Map(
+    "Effect"   -> classOf[bridge4s.AsyncEffect[?]].getMethods.map(_.getName).toSet,
+    "ExitCase" -> Set("Succeeded", "Errored", "Canceled"),
+  )
+
   val guideDocuments: List[Path] =
     Path.of("README.md") ::
       Option(Path.of("docs").toFile.listFiles).toList.flatten
@@ -103,7 +109,7 @@ object ReadmeReferencesSpec:
     )).filter(Files.exists(_))
 
 final class ReadmeReferencesSpec extends AnyWordSpec, Matchers:
-  import ReadmeReferencesSpec.{allDocuments, guideDocuments, known}
+  import ReadmeReferencesSpec.{allDocuments, guideDocuments, inherited, known}
 
   private val fence      = "```scala"
   private val reference  = raw"\b([A-Z][A-Za-z0-9]*)\.([A-Za-z][A-Za-z0-9]*)".r
@@ -142,7 +148,7 @@ final class ReadmeReferencesSpec extends AnyWordSpec, Matchers:
       snippet  <- snippets
       m        <- reference.findAllMatchIn(snippet).toList
       source   <- known.get(m.group(1)).toList
-      available = members(source)
+      available = members(source) ++ inherited.getOrElse(m.group(1), Set.empty)
       if !available.contains(m.group(2))
     yield s"${m.group(1)}.${m.group(2)}").distinct
 

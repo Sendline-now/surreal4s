@@ -64,8 +64,8 @@ object RuntimeLaws:
     val raced = run(F.race(F.pure("fast"), F.flatMap(F.sleep(2.seconds))(_ => F.pure("slow"))))
     check(raced == Left("fast"), s"race should return faster side, got $raced")
 
-    val fromFut = run(F.fromFuture(CompletableFuture.completedFuture("hello")))
-    check(fromFut == "hello", s"fromFuture expected 'hello', got '$fromFut'")
+    val fromFut = run(F.fromCompletableFuture(CompletableFuture.completedFuture("hello")))
+    check(fromFut == "hello", s"fromCompletableFuture expected 'hello', got '$fromFut'")
   end verifyEffectLaws
 
   def verifyCrudAndGraph[F[*], S[*]](
