@@ -1,7 +1,7 @@
 import Dependencies.Versions
 import com.typesafe.tools.mima.plugin.MimaKeys.mimaPreviousArtifacts
 
-lazy val binaryCompatibleWith = Set.empty[String]
+lazy val binaryCompatibleWith = Set("1.0.0")
 
 lazy val sourceLevel = settingKey[String]("Scala source level")
 
@@ -18,7 +18,7 @@ lazy val commonSettings = Seq(
   organizationHomepage     := Some(uri("https://oss.sendline.now/")),
   homepage                 := Some(uri("https://oss.sendline.now/surreal4s/")),
   description              := "Pure-JVM Scala 3 client for SurrealDB 4.x with compiler-checked graph queries",
-  version                  := "1.0.0",
+  version                  := "1.1.0",
   versionScheme            := Some("semver-spec"),
   scalaVersion             := Versions.scala3,
   sourceLevel              := "3.9",
@@ -130,17 +130,27 @@ lazy val rapid = project
   )
   .dependsOn(core, testkit % Test)
 
+lazy val ox = project
+  .in(file("runtime/ox"))
+  .settings(commonSettings)
+  .settings(
+    name                  := "surreal4s-ox",
+    mimaPreviousArtifacts := Set.empty,
+    libraryDependencies ++= Dependencies.Ox.all,
+  )
+  .dependsOn(core, testkit % Test)
+
 lazy val runtime = project
   .in(file("runtime"))
   .settings(commonSettings)
   .settings(unpublished)
-  .aggregate(cats, zio, kyo, rapid)
+  .aggregate(cats, zio, kyo, rapid, ox)
 
 lazy val examples = project
   .in(file("examples"))
   .settings(commonSettings)
   .settings(unpublished)
-  .dependsOn(cats, zio, kyo, rapid, testkit)
+  .dependsOn(cats, zio, kyo, rapid, ox, testkit)
 
 lazy val benchmarks = project
   .in(file("benchmarks"))
@@ -165,7 +175,7 @@ lazy val clientBenchmarks = project
     Jmh / dependencyClasspath += Attributed.blank((Compile / packageBin).value),
     libraryDependencies ++= Seq(Dependencies.Benchmarks.surrealSdk, Dependencies.Testing.testcontainers),
   )
-  .dependsOn(benchmarks, cats, zio, kyo, rapid)
+  .dependsOn(benchmarks, cats, zio, kyo, rapid, ox)
 
 lazy val it = project
   .in(file("it"))
@@ -179,7 +189,7 @@ lazy val it = project
     Test / envVars ++= sys.env.get("DOCKER_HOST").map("DOCKER_HOST" -> _).toMap,
     libraryDependencies ++= Seq(Dependencies.Testing.testcontainers, Dependencies.Cats.catsEffectTesting),
   )
-  .dependsOn(cats, zio, kyo, rapid, testkit)
+  .dependsOn(cats, zio, kyo, rapid, ox, testkit)
 
 lazy val root = project
   .in(file("."))

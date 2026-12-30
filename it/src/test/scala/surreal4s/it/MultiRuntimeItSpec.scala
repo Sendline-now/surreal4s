@@ -37,7 +37,7 @@ final class MultiRuntimeItSpec extends AnyWordSpec, Matchers, BeforeAndAfterAll:
       .withRootAuth("root", "root")
       .withReconnect(ReconnectPolicy(enabled = true, initialDelay = 50.millis, maxDelay = 500.millis))
 
-  "All four effect runtimes against real SurrealDB 4.0.2" should {
+  "All five effect runtimes against real SurrealDB 4.0.2" should {
     "write and traverse the rider -> machine graph on cats-effect + fs2" in {
       import surreal4s.runtime.cats.*
       import surreal4s.runtime.cats.CatsInstances.given
@@ -148,6 +148,36 @@ final class MultiRuntimeItSpec extends AnyWordSpec, Matchers, BeforeAndAfterAll:
         result._1 shouldBe Vector(Record(machines.id("crf450"), Machine("CRF450R", 450)))
         result._2 shouldBe None
         result._3 shouldBe true
+      finally proxy.close()
+    }
+
+    "write, traverse, use withAuthProvider, rollback transactions, and recover from disconnect on ox" in {
+      import ox.supervised
+      import surreal4s.runtime.ox.*
+      import surreal4s.runtime.ox.OxInstances.given
+
+      val proxy = new FaultProxy(server.host, server.port)
+      try
+        supervised {
+          val client = SurrealClientResource.withAuthProvider(proxySettings(proxy).withAuth(Auth.None), Auth.Root("root", "root"))
+          val jett   = client.create(riders.id("jett"), Rider("Jett", "AU"))
+          val crf    = client.create(machines.id("crf450"), Machine("CRF450R", 450))
+          val _      = client.relate(jett.id, rode, crf.id, Rode(2026))
+
+          client.select(jett.id -> rode -> machines).stream.runToList() shouldBe List(Record(machines.id("crf450"), Machine("CRF450R", 450)))
+
+          intercept[RuntimeException] {
+            client.transaction() { tx =>
+              val _ = tx.create(riders.id("rb"), Rider("RB", "AU"))
+              throw new RuntimeException("abort")
+            }
+          }.getMessage shouldBe "abort"
+          client.select(riders.id("rb")) shouldBe None
+
+          proxy.cutAll(rst = true)
+          Thread.sleep(350)
+          client.ping shouldBe true
+        }
       finally proxy.close()
     }
   }

@@ -8,7 +8,7 @@
 # surreal4s
 
 A pure-JVM `SurrealDB 4.x` client for `Scala 3`. It speaks the binary `cbor.2` WebSocket protocol on the JDK's own
-HTTP client, checks graph traversals at compile time, and works with `cats-effect`, `ZIO`, `Kyo` or `rapid`.
+HTTP client, checks graph traversals at compile time, and works with `cats-effect`, `ZIO`, `Kyo`, `rapid` or `ox`.
 
 [![CI](https://github.com/sendline-now/surreal4s/actions/workflows/ci.yml/badge.svg)](https://github.com/sendline-now/surreal4s/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/now.sendline/surreal4s-core_3?color=blue)](https://central.sonatype.com/search?q=surreal4s)
@@ -32,8 +32,8 @@ no JSON/CBOR dependency. The effect runtime is a separate module, brought in wit
   default field values), `enum`s and `sealed trait` ADTs, with lossless support for SurrealDB 4.0 scalar, temporal,
   duration (`FiniteDuration` / `java.time.Duration`), range, file and geometry types, verified against the official
   `surrealdb-protocol` test vectors. Nothing derives without being asked.
-* **Four runtimes, one API.** `cats-effect` with `fs2`, `ZIO`, `Kyo` and `rapid`. You get your runtime's own effect and
-  stream types, and every database call stays the same across all four.
+* **Five runtimes, one API.** `cats-effect` with `fs2`, `ZIO`, `Kyo`, `rapid` and `ox`. You get your runtime's own effect and
+  stream types, and every database call stays the same across all five.
 * **Parameterized SurrealQL.** `sql"..."` binds `Table[A]` as Tag 7, `RecordId[A]` as Tag 8, `Field[E, A]` as an
   escaped identifier, `Predicate[E]` as flattened conditions and `String` always as a CBOR parameter. `SqlGuard` rejects
   placeholders inside string literals or comments.
@@ -61,8 +61,8 @@ Add a runtime module. This example uses `cats-effect`:
 
 ```scala
 libraryDependencies ++= Seq(
-  "now.sendline" %% "surreal4s-cats"    % "1.0.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
-  "now.sendline" %% "surreal4s-testkit" % "1.0.0" % Test, // optional: ScriptedTransport and FaultProxy
+  "now.sendline" %% "surreal4s-cats"    % "1.1.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid, surreal4s-ox
+  "now.sendline" %% "surreal4s-testkit" % "1.1.0" % Test, // optional: ScriptedTransport and FaultProxy
 )
 ```
 
@@ -115,9 +115,9 @@ object Main extends IOApp.Simple:
     }
 ```
 
-`surreal4s` needs Scala 3.9 or newer, JDK 17 or newer (JDK 21 for `surreal4s-rapid`, JDK 25 for `surreal4s-kyo`), and SurrealDB 4.x (verified at
-handshake). [Getting started](docs/getting-started.md) explains each line and shows the same program on `ZIO`, `Kyo`
-and `rapid`.
+`surreal4s` needs Scala 3.9 or newer, JDK 17 or newer (JDK 21 for `surreal4s-rapid` and `surreal4s-ox`, JDK 25 for `surreal4s-kyo`), and SurrealDB 4.x (verified at
+handshake). [Getting started](docs/getting-started.md) explains each line and shows the same program on `ZIO`, `Kyo`,
+`rapid` and `ox`.
 
 ## A short tour
 
@@ -229,6 +229,7 @@ More in [Testing](docs/testing.md).
 | `surreal4s-zio` | `zio.Task` | `zio.stream.ZStream` | `surreal4s.runtime.zio.ZioInstances.given` |
 | `surreal4s-kyo` | `A < (Async & Abort[Throwable])` | `kyo.Stream` | `surreal4s.runtime.kyo.KyoInstances.given` |
 | `surreal4s-rapid` | `rapid.Task` | `rapid.Stream` | `surreal4s.runtime.rapid.RapidInstances.given` |
+| `surreal4s-ox` | `Direct[A]`, which is `Ox ?=> A` | `ox.flow.Flow` | `surreal4s.runtime.ox.OxInstances.given` |
 
 To change runtime, swap the module and the import. The database calls stay the same. Acquiring the client follows each
 runtime's own resource idiom. See [Runtimes](docs/runtimes.md).
@@ -246,11 +247,11 @@ runtime's own resource idiom. See [Runtimes](docs/runtimes.md).
 | [Transactions and sessions](docs/transactions-and-sessions.md) | `transaction`, generation pinning, cancellation, retries, `withSession` isolation |
 | [Streaming and live queries](docs/streaming-and-live.md) | `.stream`, `.provisionalStream`, `StreamRetracted`, `live`, `diffStream`, `ResumedAfterGap`, `SlowConsumer` |
 | [CBOR codecs](docs/codecs.md) | `SurrealCodec` derivation, SurrealDB 4.0 types, `Option` vs `Nullable`, `FieldNaming`, custom codecs |
-| [Runtimes](docs/runtimes.md) | the four backends, `SurrealClientResource`, runtime differences, writing a runtime of your own |
+| [Runtimes](docs/runtimes.md) | the five runtimes, `SurrealClientResource`, runtime differences, writing a runtime of your own |
 | [Errors](docs/errors.md) | `SurrealError` hierarchy, `NotSent` vs `OutcomeUnknown`, isolated limits, `DecodingError`, safe logging |
 | [Testing](docs/testing.md) | `ScriptedTransport`, `RecordingObserver`, `FaultProxy`, `RuntimeLaws`, running `it/` |
 
-Runnable applications for all four runtimes are in [examples/](examples/src/main/scala/surreal4s/examples), alongside
+Runnable applications for all five runtimes are in [examples/](examples/src/main/scala/surreal4s/examples), alongside
 [`ReadmeSnippets.scala`](examples/src/main/scala/surreal4s/examples/ReadmeSnippets.scala), which compiles the snippets
 shown across this README and the guides. Other documents: [CHANGELOG.md](CHANGELOG.md),
 [COMPATIBILITY.md](COMPATIBILITY.md), [DESIGN.md](DESIGN.md), [BENCHMARKS.md](BENCHMARKS.md) and [ROADMAP.md](ROADMAP.md).
@@ -260,7 +261,7 @@ shown across this README and the guides. Other documents: [CHANGELOG.md](CHANGEL
 Published for `Scala 3.9 LTS` under `now.sendline`:
 
 ```scala
-"now.sendline" %% "surreal4s-<module>" % "1.0.0"
+"now.sendline" %% "surreal4s-<module>" % "1.1.0"
 ```
 
 | | Module | External runtime deps | Notes |
@@ -271,6 +272,7 @@ Published for `Scala 3.9 LTS` under `now.sendline`:
 | | `surreal4s-zio` | `zio`, `zio-streams` | `ZioInstances`, `SurrealClientResource` |
 | | `surreal4s-kyo` | `kyo-core` | `KyoInstances`, `SurrealClientResource` (JDK 25+) |
 | | `surreal4s-rapid` | `rapid-core` | `RapidInstances`, `SurrealClientResource` (JDK 21+) |
+| | `surreal4s-ox` | `ox` | `OxInstances`, `SurrealClientResource` (JDK 21+) |
 | testkit | `surreal4s-testkit` | none | `ScriptedTransport`, `RecordingObserver`, `FaultProxy`, `RuntimeLaws` |
 
 ```mermaid
@@ -285,15 +287,15 @@ flowchart LR
     end
 
     core --> codec["surreal4s-codec<br/>CborReader · CborWriter · SurrealCodec"]
-    RT["runtime<br/>cats-effect · ZIO · Kyo · rapid"] -->|given Effect, StreamBridge| core
+    RT["runtime<br/>cats-effect · ZIO · Kyo · rapid · ox"] -->|given Effect, StreamBridge| core
     TK["surreal4s-testkit<br/>ScriptedTransport · FaultProxy"] --> core
 ```
 
 **Scala.** Every published module is built with `Scala 3.9 LTS` and verified against a downstream integration suite
 compiled on `Scala 3.10.1`.
 
-**Java.** Published class files target Java 17, so every module runs on JDK 17 or newer, with two exceptions:
-`surreal4s-rapid` needs JDK 21, because rapid runs on virtual threads, and `surreal4s-kyo` needs JDK 25, because kyo
+**Java.** Published class files target Java 17, so every module runs on JDK 17 or newer, with these exceptions:
+`surreal4s-rapid` and `surreal4s-ox` need JDK 21, because both run on virtual threads, and `surreal4s-kyo` needs JDK 25, because kyo
 ships Java 25 class files. Building the whole repository needs JDK 25.
 
 **SurrealDB.** Targets **SurrealDB 4.x** only. The client negotiates the `cbor.2` WebSocket subprotocol and checks the

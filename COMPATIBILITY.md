@@ -37,7 +37,7 @@ What the artifacts promise, which Scala, Java and SurrealDB versions are support
   **JDK 17** and **JDK 21**, for every module that supports them.
 * `surreal4s-codec`, `surreal4s-core`, `surreal4s-cats`, `surreal4s-zio` and `surreal4s-testkit` run on
   **JDK 17 or newer**.
-* **`surreal4s-rapid` requires JDK 21**, because rapid runs on virtual threads.
+* **`surreal4s-rapid` and `surreal4s-ox` require JDK 21**, because both run on virtual threads.
 * **`surreal4s-kyo` requires JDK 25** at runtime as well as at compile time, because `kyo 1.0.0-RC7` publishes Java 25
   class files (version 69).
 * Building the whole multi-module repository from source requires **JDK 25**.

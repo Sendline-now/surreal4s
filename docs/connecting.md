@@ -87,8 +87,8 @@ advance:
 * If there is no refresh token (or `refresh` fails), `surreal4s` falls back to re-running authentication.
 
 When credentials or short-lived JWTs come from an external secret manager or identity provider, pass an effectful
-`authProvider: F[Auth]` to `SurrealClientResource.withAuthProvider` (available on all four runtimes: `cats`, `zio`,
-`kyo` and `rapid`; on bare `SurrealClient.connect`, pass `authFetcher: Option[() => CompletableFuture[Auth]]`):
+`authProvider: F[Auth]` to `SurrealClientResource.withAuthProvider` (available on all five runtimes: `cats`, `zio`,
+`kyo`, `rapid` and `ox`; on bare `SurrealClient.connect`, pass `authFetcher: Option[() => CompletableFuture[Auth]]`):
 
 ```scala
 val freshAuth: IO[Auth] = IO.pure(Auth.Root("root", "root"))
@@ -148,7 +148,7 @@ When a socket drops:
 ## Observability (`Observer`)
 
 Pass `observer = Some(obs)` to `SurrealClientResource` (recommended — dispatches connection lifecycle events
-asynchronously in real time on all four runtimes) or `SurrealClient.connect` to receive lifecycle and RPC events:
+asynchronously in real time on all five runtimes) or `SurrealClient.connect` to receive lifecycle and RPC events:
 
 ```scala
 val observer = new Observer[IO]:

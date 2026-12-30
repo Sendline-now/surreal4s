@@ -33,7 +33,7 @@ def clients(uri: String) =
 ```
 
 This page was checked against `com.surrealdb:surrealdb` 3.0.0 and SurrealDB 4.0. The examples use
-cats-effect; [Runtimes](runtimes.md) has the imports for ZIO, Kyo and rapid.
+cats-effect; [Runtimes](runtimes.md) has the imports for ZIO, Kyo, rapid and ox.
 
 * [Side by side](#side-by-side)
 * [Before you start](#before-you-start)
@@ -279,7 +279,7 @@ Stay with the SDK if one of these is true:
 * You export or import databases from code with `exportSql` and `importSql`. There is no such call here.
 * Your service is blocking code on threads you are happy with. There is little to gain from putting effects around it.
 
-You need Scala 3.9 and JDK 17 or newer (21 for `surreal4s-rapid`, 25 for `surreal4s-kyo`).
+You need Scala 3.9 and JDK 17 or newer (21 for `surreal4s-rapid` and `surreal4s-ox`, 25 for `surreal4s-kyo`).
 
 What you can remove at the end is the native part. The jar of SDK 3.0.0 is 574 MB, because it holds a library for each
 platform, and at startup the SDK unpacks the one it needs into a temporary directory. `surreal4s` needs neither the
@@ -290,7 +290,7 @@ space nor a writable directory.
 1. **Add `surreal4s` next to the SDK.** They have no classes in common, so there is nothing to exclude.
 
    ```scala
-   libraryDependencies += "now.sendline" %% "surreal4s-cats" % "1.0.0"
+   libraryDependencies += "now.sendline" %% "surreal4s-cats" % "1.1.0"
    ```
 
 2. **Write the models as case classes.** An `id` field leaves the model: `surreal4s` returns `Record[A]` with `id` and

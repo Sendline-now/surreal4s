@@ -6,7 +6,7 @@ Unit testing application code without a running SurrealDB server using `surreal4
 behind `FaultProxy`, and running the live integration suite against SurrealDB 4.0.2.
 
 ```scala
-libraryDependencies += "now.sendline" %% "surreal4s-testkit" % "1.0.0" % Test
+libraryDependencies += "now.sendline" %% "surreal4s-testkit" % "1.1.0" % Test
 ```
 
 ```scala
@@ -92,7 +92,7 @@ observer.clear()
 
 ## `RuntimeLaws`
 
-`RuntimeLaws` is the shared behavioral test suite that all four runtime modules (`cats`, `zio`, `kyo`, `rapid`) run in
+`RuntimeLaws` is the shared behavioral test suite that all five runtime modules (`cats`, `zio`, `kyo`, `rapid`, `ox`) run in
 CI as granular individual tests:
 
 * `verifyEffectLaws`: `pure`/`delay`/`map`/`flatMap`/`suspend` error capture, `attempt`, `handleErrorWith`, `race`,
