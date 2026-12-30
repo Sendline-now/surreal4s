@@ -354,9 +354,7 @@ The trade-offs and rejected alternatives are recorded in **[DESIGN.md](DESIGN.md
 
 ## Adopters
 
-* [Sendline](https://sendline.now)
-
-Using surreal4s in production? Open a pull request adding your company to this list.
+Using surreal4s in production? Open a pull request adding your company here.
 
 ## Contributing
 
