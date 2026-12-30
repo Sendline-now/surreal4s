@@ -238,6 +238,7 @@ runtime's own resource idiom. See [Runtimes](docs/runtimes.md).
 | Guide | What it covers |
 | --- | --- |
 | [Getting started](docs/getting-started.md) | installing, the quick start line by line, packages, other runtimes |
+| [Coming from the Java SDK](docs/coming-from-surrealdb-java.md) | both programs side by side, the move in steps, stored dates, calls old and new, what behaves differently |
 | [Connecting](docs/connecting.md) | `ClientSettings`, scoped URLs, auth providers, JWT renewal, TLS, reconnects, health checks, `Observer` |
 | [Graph traversals](docs/graph.md) | `Edge`, `Edge.label`, `->`, `.reverse`, `.both`, `.where`, `.distinct`, `relate`, compile-time checks |
 | [Tables and updates](docs/tables-and-updates.md) | CRUD, `Field`, `Predicate`, `TableRead`, `Sort`, `Update`, missing-table behaviour |
@@ -342,9 +343,10 @@ The trade-offs and rejected alternatives are recorded in **[DESIGN.md](DESIGN.md
 ## How it compares
 
 * **[surrealdb.java](https://github.com/surrealdb/surrealdb.java)** is the official Java SDK. It wraps the Rust SDK
-  over JNI, supports embedded engines (`memory`, `rocksdb`, `surrealkv`), and exposes a blocking Java API. If you need
+  over JNI, supports embedded engines (`memory`, `surrealkv`), and exposes a blocking Java API. If you need
   an embedded engine in-process or Java/Scala 2 support, use it. `surreal4s` is pure JVM over WebSocket `cbor.2`,
   Scala 3 only, with compiler-checked graph paths, non-blocking effect runtimes and zero native libraries.
+  [Coming from the Java SDK](docs/coming-from-surrealdb-java.md) has both side by side.
 * **A hand-rolled WebSocket + JSON client** skips the binary `cbor.2` types (`RecordId`, `Table`, `Datetime`,
   `Decimal`, `Duration`, `Geometry`, `FileRef`, `u64`), leaves SQL parameterization and escaping to string discipline,
   and has to rebuild session restoration, live-query pre-registration buffering, `query_stream` retraction and
