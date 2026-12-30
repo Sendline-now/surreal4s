@@ -10,6 +10,7 @@ Each guide starts with a working example and then lists the details and sharp ed
 | Guide | Read it when you want to |
 | --- | --- |
 | [Getting started](getting-started.md) | install the library, walk through the quick start, or switch runtimes |
+| [Coming from the Java SDK](coming-from-surrealdb-java.md) | move a service from `com.surrealdb:surrealdb`, with both programs side by side and the codecs for stored dates |
 | [Connecting](connecting.md) | configure `ClientSettings`, scoped URLs, auth providers, TLS, reconnects, health checks and `Observer` |
 
 ## Queries and graph

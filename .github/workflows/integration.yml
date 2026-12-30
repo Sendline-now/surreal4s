@@ -40,4 +40,4 @@ jobs:
             ${{ runner.os }}-sbt-
 
       - name: Integration tests
-        run: sbt "it/testOnly *"
+        run: sbt "it/testOnly *; clientBenchmarks/testOnly *"

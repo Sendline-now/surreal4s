@@ -159,8 +159,11 @@ lazy val clientBenchmarks = project
   .settings(commonSettings)
   .settings(unpublished)
   .settings(
+    Test / fork              := true,
+    Test / parallelExecution := false,
+    Test / envVars ++= sys.env.get("DOCKER_HOST").map("DOCKER_HOST" -> _).toMap,
     Jmh / dependencyClasspath += Attributed.blank((Compile / packageBin).value),
-    libraryDependencies += Dependencies.Benchmarks.surrealSdk,
+    libraryDependencies ++= Seq(Dependencies.Benchmarks.surrealSdk, Dependencies.Testing.testcontainers),
   )
   .dependsOn(benchmarks, cats, zio, kyo, rapid)
 
