@@ -7,7 +7,7 @@ dependencies in its core and codec modules. Speak SurrealDB's WebSocket RPC prot
 using our own `cbor.2` binary codec. Make the compiler check graph edges, traversal directions, record IDs and field
 predicates without requiring a running database at compile time. Separate document models from record identities.
 Provide parameterized `sql"..."` interpolation for everything outside the typed surface. Return the caller's own effect
-and stream (`cats`, `zio`, `kyo`, `rapid`). Never silently drop events or replay in-flight writes across a disconnect.
+and stream (`cats`, `zio`, `kyo`, `rapid`, `ox`). Never silently drop events or replay in-flight writes across a disconnect.
 
 ## The centerpiece: a compiler-checked graph
 
@@ -398,6 +398,7 @@ queue and completes as soon as one item arrives, so live streams deliver at once
 | `surreal4s-zio` | `zio.Task` | `ZStream[Any, Throwable, A]` | `SurrealClientResource.apply(settings): ZIO[Scope, Throwable, SurrealClient[Task, ZioStream]]` |
 | `surreal4s-kyo` | `KIO[A] = A < (Async & Abort[Throwable])` | `KStream[A]` | `SurrealClientResource.apply(settings): SurrealClient[KIO, KStream] < (Scope & Async & Abort[Throwable])` |
 | `surreal4s-rapid` | `rapid.Task` | `rapid.Stream[A]` | `SurrealClientResource.apply(settings)(use)` |
+| `surreal4s-ox` | `Direct[A] = Ox ?=> A` | `DirectFlow[A] = Ox ?=> Flow[A]` | `SurrealClientResource.apply(settings): Direct[SurrealClient[Direct, DirectFlow]]` |
 
 ## Error model
 
@@ -449,13 +450,13 @@ primary error is never masked.
 
 ```mermaid
 flowchart LR
-    cats & zio & kyo & rapid --> core
+    cats & zio & kyo & rapid & ox --> core
     core --> codec
     testkit --> core
-    examples --> core & cats & zio & kyo & rapid & testkit
-    it --> core & cats & zio & kyo & rapid & testkit
+    examples --> core & cats & zio & kyo & rapid & ox & testkit
+    it --> core & cats & zio & kyo & rapid & ox & testkit
     benchmarks --> codec
-    clientBenchmarks --> benchmarks & cats & zio & kyo & rapid
+    clientBenchmarks --> benchmarks & cats & zio & kyo & rapid & ox
 ```
 
 | sbt ID | Directory | Artifact | External runtime deps | Responsibility |
@@ -466,8 +467,9 @@ flowchart LR
 | `zio` | `runtime/zio` | `surreal4s-zio` | `zio`, `zio-streams` | `ZioInstances`, `SurrealClientResource` |
 | `kyo` | `runtime/kyo` | `surreal4s-kyo` | `kyo-core` | `KyoInstances` (`Tag`-carrying `Streamable`), `SurrealClientResource` |
 | `rapid` | `runtime/rapid` | `surreal4s-rapid` | `rapid-core` | `RapidInstances`, `SurrealClientResource` |
+| `ox` | `runtime/ox` | `surreal4s-ox` | `ox` | `OxInstances`, `SurrealClientResource` |
 | `testkit` | `testkit` | `surreal4s-testkit` | **none** (scalatest in test) | Scripted `Transport` peer, `RecordingObserver`, shared runtime laws, `FaultProxy` TCP disconnector |
-| `examples` | `examples` | unpublished | — | Compile-checked rider -> machine -> brand graph, transactions, live queries across all 4 runtimes |
+| `examples` | `examples` | unpublished | — | Compile-checked rider -> machine -> brand graph, transactions, live queries across all 5 runtimes |
 | `it` | `it` | unpublished | `testcontainers`, `cats-effect-testing` | Scala 3.10.1 consumer build against real `surrealdb/surrealdb:v4.0.2` via Testcontainers + `FaultProxy` (serialized: `fork := true`, `parallelExecution := false`, zero skipped/canceled tests) |
 | `benchmarks` | `benchmarks` | unpublished | `sbt-jmh`, `borer` | JMH suite: the CBOR codec next to `borer` |
 | `clientBenchmarks` | `benchmarks/client` | unpublished | `sbt-jmh`, the official Java SDK | JMH suite: the clients on a live server, outside CI |

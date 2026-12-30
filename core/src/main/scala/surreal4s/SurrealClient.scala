@@ -101,12 +101,14 @@ object SurrealClient:
           if size.incrementAndGet() <= MaxQueuedEvents then queue.offer(ev): Unit
           else size.decrementAndGet(): Unit
         def drain(): F[Unit] =
-          F.suspend {
-            val next = queue.poll()
-            if next == null then F.unit
-            else
-              size.decrementAndGet(): Unit
-              F.flatMap(F.handleErrorWith(obs.onEvent(next))(_ => F.unit))(_ => drain())
+          F.tailRecM(()) { _ =>
+            F.suspend {
+              val next = queue.poll()
+              if next == null then F.pure(Right(()))
+              else
+                size.decrementAndGet(): Unit
+                F.map(F.handleErrorWith(obs.onEvent(next))(_ => F.unit))(_ => Left(()))
+            }
           }
         F.flatMap(F.fromCompletableFuture(WebSocketTransport.connect(settings, authFetcher, sink))) { transport =>
           F.map(drain())(_ => new SurrealClientImpl[F, S](transport, obs, drain))

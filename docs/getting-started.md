@@ -18,8 +18,8 @@ Pick one runtime module:
 
 ```scala
 libraryDependencies ++= Seq(
-  "now.sendline" %% "surreal4s-cats"    % "1.0.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid
-  "now.sendline" %% "surreal4s-testkit" % "1.0.0" % Test, // optional: ScriptedTransport, FaultProxy
+  "now.sendline" %% "surreal4s-cats"    % "1.1.0", // or surreal4s-zio, surreal4s-kyo, surreal4s-rapid, surreal4s-ox
+  "now.sendline" %% "surreal4s-testkit" % "1.1.0" % Test, // optional: ScriptedTransport, FaultProxy
 )
 ```
 
@@ -29,7 +29,7 @@ pulls in third-party runtime jars. The [module table](../README.md#modules) list
 Requirements:
 
 * **Scala 3.9 or newer** (`3.9 LTS`, verified on `3.10.1` in `it/`).
-* **JDK 17 or newer**. `surreal4s-rapid` requires **JDK 21**, because rapid runs on virtual threads, and
+* **JDK 17 or newer**. `surreal4s-rapid` and `surreal4s-ox` require **JDK 21**, because both run on virtual threads, and
   `surreal4s-kyo` requires **JDK 25**, because kyo publishes Java 25 class files.
 * **SurrealDB 4.x** (checked during handshake via `cbor.2` subprotocol negotiation and the `version` RPC).
 
@@ -117,17 +117,18 @@ What each part does:
 | `surreal4s` | `SurrealClient`, `SurrealSession`, `SurrealConnectionOps`, `SurrealTransaction`, `SurrealOps`, `ClientSettings`, `Auth`, `Tokens`, `ReconnectPolicy`, `RetryPolicy`, `StreamBufferOptions`, `QueryOptions`, `Table`, `TableQuery`, `RecordIds`, `Edge`, `EdgeStep`, `EdgePath`, `GraphPath`, `NodeArrow`, `EdgeArrow`, `Field`, `FieldRef`, `Predicate`, `Sort`, `Update`, `Read`, `TableRead`, `StatementResult`, `LiveRead`, `LiveEvent`, `LiveDiffEvent`, `TransactionOptions`, `Isolation`, `ReadOnlyOptions`, `Observer`, `ObserverEvent`, `SurrealError`, `Effect`, `StreamBridge`, `Streamable`, `RecordId`, `RecordKey`, `RecordRange`, `Record`, `EdgeRecord`, `RecordArrow`, `SurrealValue`, lossless 4.0 scalar/temporal/geo types |
 | `surreal4s.sql` | `sql"..."` interpolator, `Sql`, `Identifier` |
 | `surreal4s.codec` | `SurrealEncoder`, `SurrealDecoder`, `SurrealCodec`, `CborCodec`, `CborReader`, `CborWriter`, `FieldNaming`, `DecodingError`, `FieldPath`, `PathSegment` |
-| `surreal4s.runtime.cats`, `surreal4s.runtime.zio`, `surreal4s.runtime.kyo`, `surreal4s.runtime.rapid` | `SurrealClientResource`, stream/effect aliases (`CatsStream`, `ZioStream`, `KIO`, `KStream`, `RapidStream`), and `<Runtime>Instances.given` |
+| `surreal4s.runtime.cats`, `surreal4s.runtime.zio`, `surreal4s.runtime.kyo`, `surreal4s.runtime.rapid`, `surreal4s.runtime.ox` | `SurrealClientResource`, stream/effect aliases (`CatsStream`, `ZioStream`, `KIO`, `KStream`, `RapidStream`, `Direct`, `DirectFlow`), and `<Runtime>Instances.given` |
 | `surreal4s.testkit` | `ScriptedTransport`, `RecordedRequest`, `RecordedSession`, `ScriptedStreamFrame`, `ScriptedStreamSink`, `ScriptedLiveFrame`, `RecordingObserver`, `FaultProxy`, `RuntimeLaws` |
 
 ## Another runtime
 
-Swap `surreal4s-cats` for `surreal4s-zio`, `surreal4s-kyo` or `surreal4s-rapid` and import the matching `given`s:
+Swap `surreal4s-cats` for `surreal4s-zio`, `surreal4s-kyo`, `surreal4s-rapid` or `surreal4s-ox` and import the matching `given`s:
 
 * `cats`: `SurrealClientResource[IO](settings).use { client => ... }` (`cats.effect.Resource`)
 * `zio`: `ZIO.scoped { for client <- SurrealClientResource(settings); ... yield () }` (`ZIO[Scope, Throwable, ...]`, plus `SurrealClientResource.layer`)
 * `kyo`: `Scope.run { for client <- SurrealClientResource(settings); ... yield () }` (`< (Scope & Async & Abort[Throwable])`)
 * `rapid`: `SurrealClientResource(settings) { client => ... }` (bracket callback returning `rapid.Task`)
+* `ox`: `supervised { val client = SurrealClientResource(settings); ... }` (the client closes with the scope)
 
 All database calls inside the block stay identical. See [Runtimes](runtimes.md#acquiring-the-client) for complete
 examples.
@@ -139,8 +140,9 @@ examples.
 * one complete runnable rider/machine/brand graph application per runtime:
   [`RiderGraphCatsExample.scala`](../examples/src/main/scala/surreal4s/examples/RiderGraphCatsExample.scala),
   [`RiderGraphZioExample.scala`](../examples/src/main/scala/surreal4s/examples/RiderGraphZioExample.scala),
-  [`RiderGraphKyoExample.scala`](../examples/src/main/scala/surreal4s/examples/RiderGraphKyoExample.scala) and
-  [`RiderGraphRapidExample.scala`](../examples/src/main/scala/surreal4s/examples/RiderGraphRapidExample.scala);
+  [`RiderGraphKyoExample.scala`](../examples/src/main/scala/surreal4s/examples/RiderGraphKyoExample.scala),
+  [`RiderGraphRapidExample.scala`](../examples/src/main/scala/surreal4s/examples/RiderGraphRapidExample.scala) and
+  [`RiderGraphOxExample.scala`](../examples/src/main/scala/surreal4s/examples/RiderGraphOxExample.scala);
 * [`ReadmeSnippets.scala`](../examples/src/main/scala/surreal4s/examples/ReadmeSnippets.scala), which compiles the
   code shown across the README and these guides on every build.
 

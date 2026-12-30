@@ -33,7 +33,7 @@ Each guide starts with a working example and then lists the details and sharp ed
 | Guide | Read it when you want to |
 | --- | --- |
 | [CBOR codecs](codecs.md) | derive or write a `SurrealCodec`, work with SurrealDB 4.0 types, rename fields, or tell `Option` from `Nullable` |
-| [Runtimes](runtimes.md) | compare `cats`, `zio`, `kyo` and `rapid`, acquire the client in each, or write a runtime backend |
+| [Runtimes](runtimes.md) | compare `cats`, `zio`, `kyo`, `rapid` and `ox`, acquire the client in each, or write a runtime backend |
 | [Errors](errors.md) | match on `SurrealError`, tell `NotSent` from `OutcomeUnknown`, or read `DecodingError` paths |
 | [Testing](testing.md) | unit-test with `ScriptedTransport`, `RecordingObserver` and `FaultProxy`, or run the `it/` suite |
 
@@ -44,6 +44,6 @@ Each guide starts with a working example and then lists the details and sharp ed
 * [DESIGN.md](../DESIGN.md): why the API and transport have the shape they have.
 * [BENCHMARKS.md](../BENCHMARKS.md): `surreal4s` next to the official Java SDK, its codec next to `borer`, and the runtimes.
 * [ROADMAP.md](../ROADMAP.md): what is deliberately left out for now.
-* [examples/](../examples/src/main/scala/surreal4s/examples): runnable applications for all four runtimes, and
+* [examples/](../examples/src/main/scala/surreal4s/examples): runnable applications for all five runtimes, and
   [`ReadmeSnippets.scala`](../examples/src/main/scala/surreal4s/examples/ReadmeSnippets.scala), which compiles the
   snippets shown across these guides.

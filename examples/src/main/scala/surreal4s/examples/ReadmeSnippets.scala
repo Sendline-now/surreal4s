@@ -294,4 +294,12 @@ object ReadmeSnippets:
       import surreal4s.runtime.rapid.RapidInstances.given
       SurrealClientResource(settings)(client => client.select(machines).stream.toVector)
 
-    val _ = (zioProg, kyoProg, rapidProg)
+    def oxProg =
+      import surreal4s.runtime.ox.SurrealClientResource
+      import surreal4s.runtime.ox.OxInstances.given
+      ox.supervised {
+        val client = SurrealClientResource(settings)
+        client.select(machines).stream.runToList()
+      }
+
+    val _ = (zioProg, kyoProg, rapidProg, () => oxProg)

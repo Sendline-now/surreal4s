@@ -8,7 +8,7 @@ unit and integration tests, and where changes belong.
 **JDK 25 (LTS) is required** to build the repository because `surreal4s-kyo` depends on Kyo, whose
 macro classfiles target Java 25. Published bytecode targets Java 17 (`-java-output-version 17`), so
 applications using `surreal4s-codec`, `surreal4s-core`, `surreal4s-cats` or `surreal4s-zio` run on
-JDK 17+. `surreal4s-rapid` needs JDK 21, because rapid runs on virtual threads.
+JDK 17+. `surreal4s-rapid` and `surreal4s-ox` need JDK 21, because both run on virtual threads.
 
 The project uses Scala 3.9 LTS across published modules and compiles `it` on Scala 3.10 to verify
 macro and inline expansion on the newest Scala 3 release.
@@ -41,8 +41,9 @@ sbt "cats/testOnly *"
 | `runtime/zio` | `ZIO` + `ZStream` runtime |
 | `runtime/kyo` | `Kyo` runtime |
 | `runtime/rapid` | `Rapid` runtime |
+| `runtime/ox` | `ox` runtime |
 | `testkit` | `ScriptedTransport`, `RecordingObserver`, `FaultProxy`, and shared runtime law tests |
-| `examples` | Compile-checked examples across all four runtimes |
+| `examples` | Compile-checked examples across all five runtimes |
 | `benchmarks` | JMH benchmarks for `surreal4s-codec` |
 | `benchmarks/client` | JMH benchmarks of the clients on a live server; a module of its own, because the official Java SDK is a download of 574 MB |
 | `it` | Integration and fault-injection tests against real SurrealDB 4.x via Testcontainers (needs Docker) |
