@@ -51,7 +51,7 @@ final class SurrealTestServer private (
     container.foreach(_.stop())
 
 object SurrealTestServer:
-  val DefaultImage: String = "surrealdb/surrealdb:v4.0.2"
+  val DefaultImage: String = "surrealdb/surrealdb:v4.1.6"
 
   def start(): SurrealTestServer =
     sys.env.get("SURREAL4S_TEST_ENDPOINT").filter(_.nonEmpty) match

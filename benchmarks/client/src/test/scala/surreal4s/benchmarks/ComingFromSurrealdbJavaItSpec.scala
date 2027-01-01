@@ -105,7 +105,7 @@ final class ComingFromSurrealdbJavaItSpec extends AnyWordSpec, Matchers, BeforeA
   private var closeClient: IO[Unit]          = IO.unit
 
   override protected def beforeAll(): Unit =
-    val image         = sys.env.getOrElse("SURREAL4S_TEST_IMAGE", "surrealdb/surrealdb:v4.0.2")
+    val image         = sys.env.getOrElse("SURREAL4S_TEST_IMAGE", "surrealdb/surrealdb:v4.1.6")
     val started       = new GenericContainer(DockerImageName.parse(image))
     started.withExposedPorts(8000): Unit
     started.withCommand("start", "--user", "root", "--pass", "root", "--bind", "0.0.0.0:8000", "memory"): Unit

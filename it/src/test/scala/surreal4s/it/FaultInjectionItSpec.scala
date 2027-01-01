@@ -37,7 +37,7 @@ final class FaultInjectionItSpec extends AsyncWordSpec, AsyncIOSpec, Matchers, B
       .withRootAuth("root", "root")
       .withReconnect(ReconnectPolicy(enabled = true, initialDelay = 50.millis, maxDelay = 500.millis))
 
-  "Fault injection against real SurrealDB 4.0.2 behind FaultProxy" should {
+  "Fault injection against real SurrealDB 4.1.6 behind FaultProxy" should {
     "handle a burst of 2,000 concurrent queries without StackOverflowError or stalled writeQueue" in {
       val (ns, db) = freshNamespace()
       val settings = ClientSettings.of(server.wsUrl(ns, db)).withRootAuth("root", "root")
