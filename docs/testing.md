@@ -3,7 +3,7 @@
 [← back to the README](../README.md) · [all guides](README.md)
 
 Unit testing application code without a running SurrealDB server using `surreal4s-testkit`, fault-injection testing
-behind `FaultProxy`, and running the live integration suite against SurrealDB 4.0.2.
+behind `FaultProxy`, and running the live integration suite against SurrealDB 4.1.6.
 
 ```scala
 libraryDependencies += "now.sendline" %% "surreal4s-testkit" % "1.1.0" % Test
@@ -112,7 +112,7 @@ CI as granular individual tests:
 ## Integration tests (`it/`)
 
 The `it` module compiles on **Scala 3.10.1** against the `3.9.0` library artifacts and tests against real SurrealDB
-4.0.2 across three suites:
+4.1.6 across three suites:
 
 * `GraphItSpec` — full `rider -> machine -> brand` graph DSL (including `Table.ids`, `GraphPath.orderBy/limit`,
   `EdgeStep.where(...).reverse`), `Table` `FieldNaming.snakeCase` across ID ops, `SurrealOps` repository transaction
@@ -128,7 +128,7 @@ The `it` module compiles on **Scala 3.10.1** against the `3.9.0` library artifac
 * `MultiRuntimeItSpec` — runs graph traversals, transaction rollback and disconnect recovery on `cats-effect`, `ZIO`,
   `Kyo` (including `SurrealClientResource.withAuthProvider`) and `rapid`.
 
-Run with Docker / Testcontainers (starts `surrealdb/surrealdb:v4.0.2` automatically):
+Run with Docker / Testcontainers (starts `surrealdb/surrealdb:v4.1.6` automatically):
 
 ```bash
 sbt "it/testOnly *"

@@ -414,5 +414,5 @@ final case class Dates(day: LocalDate, start: LocalTime, seen: LocalDateTime) de
 ## Tests
 
 If your tests run on the SDK's `memory` engine, they need a server now. SurrealDB starts in memory in a container:
-`surrealdb/surrealdb:v4.0.2` with the command `start --user root --pass root memory`. For tests without a server there
+`surrealdb/surrealdb:v4.1.6` with the command `start --user root --pass root memory`. For tests without a server there
 is `surreal4s-testkit` with `ScriptedTransport`. [Testing](testing.md) shows both.

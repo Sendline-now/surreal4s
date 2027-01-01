@@ -35,7 +35,7 @@ final class GraphItSpec extends AsyncWordSpec, AsyncIOSpec, Matchers, BeforeAndA
       .of(server.wsUrl(ns, db))
       .withRootAuth("root", "root")
 
-  "surreal4s against real SurrealDB 4.0.2" should {
+  "surreal4s against real SurrealDB 4.1.6" should {
     "write and traverse the full rider -> machine -> brand graph without a single line of raw SurrealQL" in {
       SurrealClientResource[IO](freshSettings()).use { client =>
         for

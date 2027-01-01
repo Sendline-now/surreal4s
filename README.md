@@ -69,7 +69,7 @@ libraryDependencies ++= Seq(
 Start a throwaway SurrealDB 4.x on `localhost:8000`:
 
 ```bash
-docker run --rm -p 127.0.0.1:8000:8000 surrealdb/surrealdb:v4.0.2 start --user root --pass root memory
+docker run --rm -p 127.0.0.1:8000:8000 surrealdb/surrealdb:v4.1.6 start --user root --pass root memory
 ```
 
 A complete application. It uses the `main` namespace and `main` database that a new server already has:
@@ -300,7 +300,7 @@ ships Java 25 class files. Building the whole repository needs JDK 25.
 
 **SurrealDB.** Targets **SurrealDB 4.x** only. The client negotiates the `cbor.2` WebSocket subprotocol and checks the
 server's `version` RPC during handshake; non-4.x servers are refused with `SurrealError.UnsupportedServerVersion`. The
-integration and fault-injection suites run against `surrealdb/surrealdb:v4.0.2`.
+integration and fault-injection suites run against `surrealdb/surrealdb:v4.1.6`.
 
 ## Compatibility
 

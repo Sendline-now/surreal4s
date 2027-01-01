@@ -5,6 +5,12 @@
 Notable changes per release. Binary compatibility rules and upgrade notes are in
 [COMPATIBILITY.md](COMPATIBILITY.md); what is deliberately left out is in [ROADMAP.md](ROADMAP.md).
 
+## Unreleased
+
+### Changed
+
+- ZIO 2.2.0. The live tests run on SurrealDB 4.1.6.
+
 ## 1.1.0
 
 Binary compatible with `1.0.0`.

@@ -470,7 +470,7 @@ flowchart LR
 | `ox` | `runtime/ox` | `surreal4s-ox` | `ox` | `OxInstances`, `SurrealClientResource` |
 | `testkit` | `testkit` | `surreal4s-testkit` | **none** (scalatest in test) | Scripted `Transport` peer, `RecordingObserver`, shared runtime laws, `FaultProxy` TCP disconnector |
 | `examples` | `examples` | unpublished | — | Compile-checked rider -> machine -> brand graph, transactions, live queries across all 5 runtimes |
-| `it` | `it` | unpublished | `testcontainers`, `cats-effect-testing` | Scala 3.10.1 consumer build against real `surrealdb/surrealdb:v4.0.2` via Testcontainers + `FaultProxy` (serialized: `fork := true`, `parallelExecution := false`, zero skipped/canceled tests) |
+| `it` | `it` | unpublished | `testcontainers`, `cats-effect-testing` | Scala 3.10.1 consumer build against real `surrealdb/surrealdb:v4.1.6` via Testcontainers + `FaultProxy` (serialized: `fork := true`, `parallelExecution := false`, zero skipped/canceled tests) |
 | `benchmarks` | `benchmarks` | unpublished | `sbt-jmh`, `borer` | JMH suite: the CBOR codec next to `borer` |
 | `clientBenchmarks` | `benchmarks/client` | unpublished | `sbt-jmh`, the official Java SDK | JMH suite: the clients on a live server, outside CI |
 | `root`, `runtime` | `.`, `runtime` | unpublished | — | Build aggregates |
@@ -492,7 +492,7 @@ GitHub Actions CI (unit + scalafmt on push/PR; manual `workflow_dispatch` for Do
 
 ### Mandatory fault-injection matrix (`it` + `testkit`)
 
-Every bad-weather scenario is verified against a real SurrealDB 4.0.2 container behind `FaultProxy`:
+Every bad-weather scenario is verified against a real SurrealDB 4.1.6 container behind `FaultProxy`:
 
 - TCP `RST` mid-query -> `OutcomeUnknown` (no silent replay, zero duplicate writes on reconnect).
 - TCP `RST` mid-transaction -> server rollback confirmed, `TransactionAborted` on any further call, `OutcomeUnknown` if
@@ -525,4 +525,4 @@ Every bad-weather scenario is verified against a real SurrealDB 4.0.2 container 
 - Embedded database (`memory://`, `surrealkv://`), JNI, ORM, schema migrations, GraphQL, PostgreSQL/MySQL dialects,
   HTTP `/rpc` transport, gRPC transport, `shaped` (tag 57) compression, and a full SurrealQL AST/DSL.
 - Evaluating SurrealQL inside `testkit` (fake scripts wire frames; real SurrealQL semantics are tested against real
-  SurrealDB 4.0.2 in `it`).
+  SurrealDB 4.1.6 in `it`).

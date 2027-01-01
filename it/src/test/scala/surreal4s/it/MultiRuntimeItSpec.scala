@@ -37,7 +37,7 @@ final class MultiRuntimeItSpec extends AnyWordSpec, Matchers, BeforeAndAfterAll:
       .withRootAuth("root", "root")
       .withReconnect(ReconnectPolicy(enabled = true, initialDelay = 50.millis, maxDelay = 500.millis))
 
-  "All five effect runtimes against real SurrealDB 4.0.2" should {
+  "All five effect runtimes against real SurrealDB 4.1.6" should {
     "write and traverse the rider -> machine graph on cats-effect + fs2" in {
       import surreal4s.runtime.cats.*
       import surreal4s.runtime.cats.CatsInstances.given
